@@ -391,6 +391,32 @@ const aGame = (a) => ({ finishedAt: 1000 + a, players: ["A", "B", "C", "D"], tar
   check(!r?.threw && p.sync === "error" && p.rendered === 1, "a write refused on the spot shows as a sync error");
 }
 
+// ---- GHUB-0469: each initial the scorer types is written to the table and
+// comes straight back. Redrawing the setup screen on that echo took the
+// keyboard away and put the old target back.
+{
+  const p = page(["saveLocal", "save", "onRoom", "putAside", "ASIDE", "asideBooks", "keepAside", "sameBook"],
+                 { pushBook() {}, myId: () => "me", db: {}, room: { code: "BCDF", scorer: true } });
+  attempt(() => p.onRoom({ scorerId: "me", book: { players: ["A", "", "", ""] } }));
+  check(p.rendered === 0, "the scorer's own echo leaves the setup screen alone");
+  attempt(() => p.onRoom({ scorerId: "them", book: {} }));
+  check(p.rendered === 1 && p.room.scorer === false, "but a take-over still redraws it");
+
+  // And a typed target is kept as it is typed, so a redraw for another reason
+  // (A+ or A-) shows it again.
+  const els = {};
+  const el = () => ({ value: "", listeners: {}, addEventListener(k, f) { this.listeners[k] = f; },
+                      querySelectorAll: () => [] });
+  const w = page(["esc", "teamOfSeat", "seatsOf", "cleanName", "nameOf", "teamName", "wireSetup"],
+                 { document: { getElementById: (id) => (els[id] = els[id] || el()) }, save() {} });
+  attempt(() => w.wireSetup());
+  const type = (v) => { els.target.value = v; attempt(() => els.target.listeners.input()); };
+  type("3000");
+  check(w.S.target === 3000, "a typed winning score is kept before Start is pressed");
+  type("");
+  check(w.S.target === 3000, "and an emptied field does not overwrite it");
+}
+
 // ---- GHUB-0272: the Firebase library ships with the score book.
 {
   const sw = read("../scorepad/sw.js"), html = read("../scorepad/index.html");

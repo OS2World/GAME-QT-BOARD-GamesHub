@@ -371,6 +371,9 @@ function onRoom(v) {
   // The scorer is the source of truth; it must never be overwritten by the
   // echo of its own write, which would fight whatever is being typed.
   if (!room.scorer) { S = sanitise(v.book); gotBook = true; saveLocal(); }
+  // Nor may the echo redraw the setup screen: that takes the keyboard from
+  // the initial being typed.
+  else if (!S.started) return;
   render();
 }
 
@@ -910,6 +913,12 @@ function wireSetup() {
   for (let i = 0; i < 4; i++)
     document.getElementById("p" + i).addEventListener("input", () => { readNames(); paint(); save(); });
   paint();
+  // Kept as it is typed, so redrawing the screen shows it again. A score
+  // under the field's minimum is one still being typed.
+  const target = document.getElementById("target");
+  target.addEventListener("input", () => {
+    if (Number(target.value) >= 100) { S.target = Number(target.value); save(); }
+  });
 
   const j = document.getElementById("join2");
   if (j) j.onclick = () => joinRoom(document.getElementById("joincode2").value);
