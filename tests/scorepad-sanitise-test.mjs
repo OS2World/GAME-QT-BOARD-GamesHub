@@ -69,5 +69,11 @@ const junk = attempt({ hands: [5, "x", null, [], { a: 7 }], history: [3, "y", { 
 check(junk.hands?.length === 1 && junk.hands[0].a === 7, "a hand that is not an object is dropped");
 check(junk.history?.length === 1, "a past game that is not an object is dropped");
 
+// The database's set() refuses a value that holds undefined anywhere, so a
+// filed game with no first dealer must have no such key (GHUB-0470).
+const holdsUndefined = (v) => v === undefined || (v !== null && typeof v === "object" && Object.values(v).some(holdsUndefined));
+check(!holdsUndefined(attempt({ history: [{ hands: [{ a: 5 }] }] })),
+      "a past game with no first dealer holds nothing the database refuses");
+
 console.log(failed ? `${failed} FAILED` : "All scorepad sanitise checks passed.");
 process.exit(failed ? 1 : 0);

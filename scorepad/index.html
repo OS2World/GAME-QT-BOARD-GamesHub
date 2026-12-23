@@ -321,14 +321,15 @@ function sanitise(book) {
   b.firstDealer = Number(b.firstDealer || 0);
   b.target = Number(b.target || DEFAULT_TARGET);
   b.started = !!b.started;
-  b.history = asList(b.history).map((g) => ({
+  b.history = asList(b.history).map((g) => Object.assign({
     finishedAt: Number(g.finishedAt || 0),
     players: [0, 1, 2, 3].map((i) => String((g.players && g.players[i]) || "?")),
     target: Number(g.target) > 0 ? Number(g.target) : 0,   // 0: none was kept
-    firstDealer: Number.isFinite(Number(g.firstDealer)) && g.firstDealer !== null && g.firstDealer !== undefined && g.firstDealer !== ""
-      ? Number(g.firstDealer) % 4 : undefined,   // an older filed game has none
     hands: cleanHands(g.hands)
-  }));
+  // An older filed game has no first dealer, and gets no key at all: the
+  // database refuses a value holding undefined.
+  }, Number.isFinite(Number(g.firstDealer)) && g.firstDealer !== null && g.firstDealer !== undefined && g.firstDealer !== ""
+      ? { firstDealer: Number(g.firstDealer) % 4 } : {}));
   return b;
 }
 
@@ -378,11 +379,16 @@ function pushBook() {
   if (!db || !room || !room.scorer) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
-    fb.set(fb.ref(db, "rooms/" + room.code), {
-      book: S, scorerId: myId(),
-      scorerName: "",   // the app never learns which seat the scorer holds; watchers read "Someone else"
-      updatedAt: Date.now()
-    }).then(() => { sync = "live"; }).catch(() => { sync = "error"; render(); });
+    const failed = () => { sync = "error"; render(); };
+    // set() checks the value as it is called and throws there, not through
+    // the promise.
+    try {
+      fb.set(fb.ref(db, "rooms/" + room.code), {
+        book: S, scorerId: myId(),
+        scorerName: "",   // the app never learns which seat the scorer holds; watchers read "Someone else"
+        updatedAt: Date.now()
+      }).then(() => { sync = "live"; }).catch(failed);
+    } catch (e) { failed(); }
   }, 250);
 }
 

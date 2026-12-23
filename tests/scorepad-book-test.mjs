@@ -379,6 +379,18 @@ const aGame = (a) => ({ finishedAt: 1000 + a, players: ["A", "B", "C", "D"], tar
   check(p.sync === "offline" && p.room === null, "and then gives up, saying the phone is offline");
 }
 
+// ---- GHUB-0470: set() checks its value as it is called and throws there, inside
+// the push timer, where no .catch is attached yet. The panel must say so.
+{
+  const timers = [];
+  const p = page(["pushBook"], { db: {}, sync: "live", room: { code: "BCDF", scorer: true }, myId: () => "me",
+                                 fb: { ref: () => ({}), set: () => { throw new Error("value contains undefined"); } },
+                                 setTimeout: (f) => { timers.push(f); return 1; } });
+  p.pushBook();
+  const r = attempt(() => timers[0]());
+  check(!r?.threw && p.sync === "error" && p.rendered === 1, "a write refused on the spot shows as a sync error");
+}
+
 // ---- GHUB-0272: the Firebase library ships with the score book.
 {
   const sw = read("../scorepad/sw.js"), html = read("../scorepad/index.html");
