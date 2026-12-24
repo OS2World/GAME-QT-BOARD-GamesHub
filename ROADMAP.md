@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: GHUB=473 -->
+<!-- ants-roadmap-id-high-water: GHUB=474 -->
 
 # Games Hub — Roadmap
 
@@ -10110,6 +10110,8 @@ type. The review reports stay on the reviewing machine.
   runnerSeasonsLeavePathGrassItsColour, 0.1 deg red, 41.9 deg green).
   Open question: Lanes plants beside the path still take the season
   colour.
+  Owner decided 2026-12-24: Lanes plants beside the path keep their
+  season colour. Open question closed.
   **Layman:** Autumn and dry-season grading recolour path-level grass to the colours of roots and coins.
   Kind: fix.
   Source: full-review-2026-12-04.
@@ -10355,6 +10357,8 @@ type. The review reports stay on the reviewing machine.
   Review: review-code 2026-12-23 (partial run, lane 02), confirmed by finding-checker.
   Files: scorepad/index.html (onRoom render, setup view).
   The room echo of the scorer's own write re-renders setup 250 ms after each keystroke. Fix: skip render() in onRoom while room.scorer && !S.started; keep #target on input. Test: a fake fb that echoes set keeps focus and value.
+  Owner decided 2026-12-24: merge now (fix b283ff4 on branch
+  worktree-agent-a9b7612b868f914ff).
   **Layman:** While setting up a shared game, the box you are typing in loses its place and the target score you typed is thrown away.
   Kind: fix.
   Source: review-code-2026-12-23.
@@ -10364,6 +10368,8 @@ type. The review reports stay on the reviewing machine.
   Review: review-code 2026-12-23 (partial run, lane 02), confirmed by finding-checker.
   Files: scorepad/index.html (sanitise firstDealer), tests/scorepad-sanitise-test.mjs.
   sanitise writes firstDealer: undefined for an old game; the Firebase SDK throws on undefined inside a setTimeout, so nothing catches it and the screen still says in step. Fix: omit the key when absent; wrap set so a throw sets sync error. Test: sanitise({history:[{}]}) has no firstDealer key.
+  Owner decided 2026-12-24: merge now (fix fca48b1 on branch
+  worktree-agent-a9b7612b868f914ff).
   **Layman:** With an older game in the book, other phones stop getting the scores, and the screen still says everything is in step.
   Kind: fix.
   Source: review-code-2026-12-23.
@@ -10373,10 +10379,19 @@ type. The review reports stay on the reviewing machine.
   Review: review-code 2026-12-23 (partial run, lane 02), confirmed by finding-checker.
   Files: scorepad/index.html (pushBook set, scorerId step-down).
   The SDK resends queued puts on reconnect, so the old scorer's unconditional set overwrites the new scorer's hands and scorerId. Fix: write through runTransaction that aborts when scorerId is someone else's; take-over keeps one deliberate write. Test: fake database with an offline queue and two clients.
+  Owner decided 2026-12-24: hold the fix (93076fc on branch
+  worktree-agent-a9b7612b868f914ff) until a two-phone test on the live
+  score book.
   **Layman:** If the scoring phone drops off and another phone takes over, the first phone coming back can wipe the new scorer's hands.
   Kind: fix.
   Source: review-code-2026-12-23.
   Priority: 1.
+
+- 📋 [GHUB-0474] **Score book: a new game at the same table starts with the next dealer round**
+  Owner decided 2026-12-24 (question raised by review-code lane 02): when a new game starts at the same table, the first dealer moves one seat on from the last game's first dealer. Check what the score book does today before changing it.
+  **Layman:** When you start a new game in the score book, the deal moves on to the next player, as at a real table.
+  Kind: feature.
+  Source: owner-2026-12-24.
 
 ### Fixes 9 — the test suite
 
@@ -12971,6 +12986,13 @@ question can be changed afterwards.
   Answered 2026-11-11: the owner generates and holds the key and sets
   the UPDATE_SIGNING_KEY secret; the private half never passes
   through a session. The owner sends the 32 public bytes for updatekey.h.
+  Owner decided 2026-12-24: make the signing key now (session gives the
+  command; owner keeps the private half, sends the public bytes).
+  Downloads accepted only from github.com, as SECURITY.md promises.
+  UPDATE_SIGNING_KEY usable by v* tags only (a GitHub environment). Keep
+  the 1 MiB release-list cap. Lost or replaced key: next release signed
+  with a new key and older copies download it by hand once; coordinate
+  custody with the claude-config session, which backs up keys.
   **Layman:** Games Hub checks GitHub for a newer release, shows the changelog for every version you have missed, and updates itself when you say yes.
   Kind: feature.
   Source: user-request-2026-08-20.
