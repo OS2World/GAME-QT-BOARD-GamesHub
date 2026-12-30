@@ -89,7 +89,7 @@ std::optional<QList<Release>> parseReleases(const QByteArray& json)
         for (const QJsonValue a : o.value(QStringLiteral("assets")).toArray()) {
             const QJsonObject asset = a.toObject();
             const QUrl url(asset.value(QStringLiteral("browser_download_url")).toString());
-            if (url.scheme() != QLatin1String("https")) // untranslated: a URL scheme
+            if (!isGitHubPage(url)) // SECURITY.md: downloads come from github.com only
                 continue;
             r.assets.append({ asset.value(QStringLiteral("name")).toString(), url });
         }

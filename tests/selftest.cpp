@@ -13665,6 +13665,15 @@ void updateOffersOnlyANewerSignedRelease()
               && newer->signature.name == QLatin1String("GamesHub-1.4.0-x86_64.AppImage.sig"),
           "update: a newer signed release is offered, with its file and signature");
     check(!offerFrom({ v140 }, "1.4.0"), "update: the version already running is not offered");
+    // SECURITY.md: downloads come from github.com and nowhere else.
+    const QString download = QStringLiteral("https://github.com/milnet01/games-hub/releases/download");
+    for (const char* elsewhere : { "https://example.org/x", "https://github.com.example.org/x",
+                                   "https://user@github.com/x", "https://github.com:8443/x",
+                                   "http://github.com/x" }) {
+        const QString moved = QString(v140).replace(download, QString::fromLatin1(elsewhere));
+        check(!offerFrom({ moved }, "1.3.0"),
+              (std::string("update: a release whose files are at ") + elsewhere + " is not offered").c_str());
+    }
     check(!offerFrom({ v140 }, "1.5.0"), "update: an older one is not offered");
 
     bool malformedIgnored = true;
