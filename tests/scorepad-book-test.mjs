@@ -332,6 +332,36 @@ const aGame = (a) => ({ finishedAt: 1000 + a, players: ["A", "B", "C", "D"], tar
   check(o.S.hands.length === 1 && o.S.firstDealer === 3, "and loads, leaving the first dealer as it was");
 }
 
+// ---- GHUB-0474: the first deal moves round the table between games.
+{
+  const p = page(["fileCurrentGame", "startNewGame"], { save() {} });
+  p.S.started = true;
+  p.startNewGame();
+  check(p.S.firstDealer === 0 && p.S.history.length === 0,
+        "a new game with no filed games keeps the default first dealer at seat 0");
+
+  const dealers = [];
+  for (let i = 0; i < 4; i++) {
+    p.S.hands = [...aGame(5).hands, ...aGame(10).hands];
+    p.startNewGame();
+    dealers.push(p.S.firstDealer);
+  }
+  check(dealers.join() === "1,2,3,0",
+        `new games advance the first dealer through seats 1,2,3,0 (got ${dealers.join()})`);
+  check(p.S.history.map((g) => g.firstDealer).join() === "0,1,2,3",
+        "the filed games keep their own first dealers at seats 0,1,2,3");
+
+  p.S = p.sanitise({ ...p.S, firstDealer: 2 });
+  p.startNewGame();
+  check(p.S.firstDealer === 0,
+        `a new game with no hands uses the last filed dealer after reload (expected 0, got ${p.S.firstDealer})`);
+
+  p.S = p.sanitise({ ...p.S, firstDealer: 2, history: [...p.S.history, aGame(20)] });
+  p.startNewGame();
+  check(p.S.firstDealer === 2,
+        "a last filed game without a first dealer keeps the current choice at seat 2");
+}
+
 // ---- GHUB-0330: a game filed before anyone reached the target is shown as
 // unfinished and is nobody's win. A filed game without a target keeps the old
 // reading: the side ahead.

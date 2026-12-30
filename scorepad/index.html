@@ -958,6 +958,9 @@ function startNewGame() {
       "File this game and start a new one? It is kept under Past games, and the "
       + "players stay as they are.")) return;
   fileCurrentGame();
+  const firstDealer = S.history[S.history.length - 1]?.firstDealer;
+  if (Number.isInteger(firstDealer) && firstDealer >= 0 && firstDealer < 4)
+    S.firstDealer = (firstDealer + 1) % 4;
   view = "game";
   save(); render();
 }
