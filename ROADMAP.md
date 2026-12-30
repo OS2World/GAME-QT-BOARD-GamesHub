@@ -26,7 +26,7 @@ only, so they are not in order and are never renumbered.
   `legalMoves()` on the way back in, which proves the save is a game this build
   would play and lets the generator — not the file — set the castling and
   en-passant flags.
-  Layman: Close Chess mid-game and come back to the same board, with Undo still
+  **Layman:** Close Chess mid-game and come back to the same board, with Undo still
   working.
   Kind: implement.
   Source: in-session-2026-08-11.
@@ -36,7 +36,7 @@ only, so they are not in order and are never renumbered.
   FreeCell and Pyramid: piles and stock. A shared card codec does all four at
   once and is worth writing first — these are also the games most often left
   half-finished.
-  Layman: Close a game of patience and come back to it.
+  **Layman:** Close a game of patience and come back to it.
   Kind: implement.
   Lanes: klondike, spider, freecell, pyramid, cards.
   Resolved (2026-08-11): src/cards/cardcodec.* holds the shared codec —
@@ -53,7 +53,7 @@ only, so they are not in order and are never renumbered.
 - ✅ [GHUB-0010] **Minesweeper, Reversi, Draughts and 2048 save and resume.**
   Small states, quick wins, worth doing in one pass once the codec above
   exists.
-  Layman: The four quick games remember where you were too.
+  **Layman:** The four quick games remember where you were too.
   Kind: implement.
   Resolved (2026-08-11): all four save and resume through the hub, with no
   save dialog. None of them keeps a move log, so each writes its board and
@@ -273,7 +273,7 @@ only, so they are not in order and are never renumbered.
   marks are a third of a cell. Worth doing as one **Large cards / high
   contrast** switch the hub owns and every game reads, rather than as thirteen
   separate judgements. Large, and most of it is looking rather than typing.
-  Layman: Make the other games as easy to read as Canasta now is.
+  **Layman:** Make the other games as easy to read as Canasta now is.
   Kind: accessibility.
   Source: in-session-2026-08-11.
   Agreed (2026-08-11): owner approved the single hub-owned "Large cards /
@@ -662,7 +662,7 @@ only, so they are not in order and are never renumbered.
 - ✅ [GHUB-0007] **Hearts saves and resumes.**
   Hands, tricks taken, passing
   direction and the running scores. The longest game in the hub after Canasta.
-  Layman: Close Hearts mid-game and come back to it.
+  **Layman:** Close Hearts mid-game and come back to it.
   Kind: implement.
   Lanes: hearts.
   Resolved (2026-08-25): `HeartsEngine::save`/`load` write the position -- both
@@ -692,7 +692,7 @@ only, so they are not in order and are never renumbered.
 - ✅ [GHUB-0009] **Sudoku saves and resumes.**
   Grid, pencil marks and elapsed
   time. Pause already covers the walk-away case, so this is the smaller half.
-  Layman: Close a puzzle part way and come back to it.
+  **Layman:** Close a puzzle part way and come back to it.
   Kind: implement.
   Lanes: sudoku.
   Resolved (2026-08-25): `SudokuGrid::save`/`load` write the solution, the clues,
@@ -4825,7 +4825,7 @@ only, so they are not in order and are never renumbered.
   mis-clicked discard is gone, and it is the game whose cards are hardest to
   read — the two facts compound. One step is enough: the discard, or the last
   lay-down. Small.
-  Layman: An undo button for Canasta.
+  **Layman:** An undo button for Canasta.
   Kind: enhancement.
   Source: in-session-2026-08-11.
   Wanted before 1.0. Owner's call, 2026-09-04.
@@ -4884,7 +4884,7 @@ only, so they are not in order and are never renumbered.
   has six house rules and the only place any of them is described is
   `README.md` on disk. A **Rules in force** panel listing what is on would
   answer it without the writing a rules screen needs. Small.
-  Layman: A panel showing which of your own rules are turned on.
+  **Layman:** A panel showing which of your own rules are turned on.
   Kind: ux.
   Source: in-session-2026-08-11.
   Wanted before 1.0. Owner's call, 2026-09-04, chosen from the four
@@ -5900,7 +5900,7 @@ only, so they are not in order and are never renumbered.
   over thousands of random positions, enumerate by brute force every legal way
   to take the pile and confirm the engine agrees. Medium, and it retires a
   class of bug rather than a bug.
-  Layman: Have the tests find the illegal-move bugs instead of the player.
+  **Layman:** Have the tests find the illegal-move bugs instead of the player.
   Kind: test.
   Source: in-session-2026-08-11.
   Wanted before 1.0. Owner's call, 2026-09-04.
@@ -13241,7 +13241,7 @@ The in-app rules come first, so every new game ships with its instructions.
   2 binds harder here than anywhere else in this file: rule text is exactly
   what a rulebook author owns, so every word is written fresh.** Medium, and
   most of it is writing rather than code.
-  Layman: A Rules button that tells you how to play whichever game is on
+  **Layman:** A Rules button that tells you how to play whichever game is on
   screen.
   Shipped 2026-11-04. GameView::rulesText() (rich text: aim, how it
   plays here, controls) on all fourteen games; Help -> How to play (F1)
@@ -14385,7 +14385,7 @@ text: an owner decision, a measurement, or a better approach than the one tried.
   pile, going out and the full scoring table. Every number the game plays by
   lives in one `canasta::Rules` struct, which is what let the owner's six
   family rules land as values rather than as branches.
-  Layman: Canasta against three computer players, including your family's own
+  **Layman:** Canasta against three computer players, including your family's own
   rules.
   Kind: feature.
   Source: user-request-2026-08-10.
@@ -14470,7 +14470,7 @@ machine. This section is about the gap between that and someone else
 
 double-clicking a file.
 
-- 💭 [GHUB-0076] **A release candidate cannot be tagged at all — the verify job rejects the suffix.**
+- 📋 [GHUB-0076] **A release candidate cannot be tagged at all — the verify job rejects the suffix.**
   release.yml's verify job compares the WHOLE tag against
   CMakeLists.txt:
 
@@ -14515,6 +14515,8 @@ double-clicking a file.
   the standard, not by the original measurement -- the first draft
   said "one check" and would have sent an implementer to fix a
   third of the problem.
+  Moved to planned 2026-12-31 in the considered review: fully analysed,
+  needs no owner decision, only waited on priority.
   **Layman:** There is no way to publish a test build for people to try before the real release.
   Kind: fix.
   Source: in-session-2026-08-20 (docs/standards/versioning-overrides.md § 3).
@@ -15030,7 +15032,7 @@ the opening minimums, guarded by scripts/scorepad-check.py.
   ship it only if a weak opponent is acceptable, and say so on the tile.
   **Halma**, **Hnefatafl**, **Shogi** and **Xiangqi** are deeper cuts, all
   free.
-  Layman: A long list of traditional board games that would be safe to add.
+  **Layman:** A long list of traditional board games that would be safe to add.
   Kind: research.
   Source: user-request-2026-08-10.
   Three things this list does not say, added 2026-08-20 after the
@@ -15112,7 +15114,7 @@ again.
   each hand a different seat deals and the player to their left leads, so the
   advantage moves round the table as it should. If a cut is ever wanted it
   belongs in the house-rules dialog as honest decoration, labelled as such.
-  Layman: Cutting the cards would look right but change nothing, so it was left
+  **Layman:** Cutting the cards would look right but change nothing, so it was left
   out.
   Kind: investigate.
   Source: user-request-2026-08-10.
@@ -15123,7 +15125,7 @@ again.
   path with one `m_human`, which is the shape every engine game in the hub
   shares. Worth adding one day, but add it to *both* games at once and to that
   shared shape rather than special-casing Chess.
-  Layman: You always play the side that moves first; changing that touches both
+  **Layman:** You always play the side that moves first; changing that touches both
   games at once.
   Kind: enhancement.
   Source: in-session-2026-08-10.
