@@ -37,7 +37,8 @@ struct Meld {
     Face tile = 0;
     bool concealed = false;
 
-    bool operator==(const Meld&) const = default;
+    bool operator==(const Meld& o) const { return kind == o.kind && tile == o.tile && concealed == o.concealed; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Meld& o) const { return !(*this == o); }
 };
 
 // One scoring pattern. Hong Kong's come first, in GHUB-0239 § 4.4's order

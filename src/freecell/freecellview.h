@@ -248,7 +248,8 @@ private:
         QSize size;
         bool legible = false;
         std::array<int, kColumns> counts {};
-        bool operator==(const HintAreaKey&) const = default;
+        bool operator==(const HintAreaKey& o) const { return sentence == o.sentence && size == o.size && legible == o.legible && counts == o.counts; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const HintAreaKey& o) const { return !(*this == o); }
     };
     mutable HintAreaKey m_hintAreaKey;
     mutable QRectF m_hintArea;

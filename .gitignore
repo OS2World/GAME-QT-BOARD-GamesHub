@@ -20,3 +20,33 @@ docs/reviews/local/
 
 # ctest writes its logs here when run from the source root.
 Testing/
+
+*.obj
+*.exe
+*.log
+*.s
+*.res
+*.lnk
+*.map
+run_test.cmd
+moc_*
+qrc_*
+*.moc
+
+# OS/2 build output
+*.obj
+*.exe
+*.log
+*.qm
+moc_*
+qrc_*
+local.cmd
+run_test.cmd
+dist/
+gamedata/*/words
+gamedata/*/dice
+/boards/
+/src/themes/
+/src/lang/
+ui_*.h
+*.moc

@@ -1,0 +1,5 @@
+// GCC 9.2 has no <numbers>; only what this program uses (OS/2 port).
+#pragma once
+namespace std { namespace numbers {
+inline constexpr double pi = 3.14159265358979323846;
+} }

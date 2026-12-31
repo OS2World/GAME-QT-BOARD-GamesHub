@@ -46,7 +46,8 @@ struct Move {
     Face tile = 0;            // the tile discarded, claimed, konged or won on
     std::uint8_t chowLow = 0; // the lowest tile of a chow, else 0
 
-    bool operator==(const Move&) const = default;
+    bool operator==(const Move& o) const { return seat == o.seat && action == o.action && tile == o.tile && chowLow == o.chowLow; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Move& o) const { return !(*this == o); }
 };
 
 enum class Phase : std::uint8_t {

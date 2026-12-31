@@ -1,0 +1,33 @@
+// GCC 9.2 has no std::span; the read-only view this program uses (OS/2 port).
+#pragma once
+#include <array>
+#include <cstddef>
+#include <type_traits>
+#include <vector>
+namespace std {
+template <class T>
+class span {
+public:
+    using value_type = typename remove_cv<T>::type;
+    constexpr span() noexcept = default;
+    constexpr span(T *p, size_t n) noexcept : first(p), count(n) {}
+    template <size_t N> constexpr span(T (&a)[N]) noexcept : first(a), count(N) {}
+    template <size_t N> constexpr span(const array<value_type, N> &a) noexcept : first(a.data()), count(N) {}
+    span(const vector<value_type> &v) noexcept : first(v.data()), count(v.size()) {}
+    constexpr T *begin() const noexcept { return first; }
+    constexpr T *end() const noexcept { return first + count; }
+    constexpr T *data() const noexcept { return first; }
+    constexpr size_t size() const noexcept { return count; }
+    constexpr bool empty() const noexcept { return count == 0; }
+    constexpr T &operator[](size_t i) const { return first[i]; }
+    constexpr T &front() const { return first[0]; }
+    constexpr T &back() const { return first[count - 1]; }
+    constexpr span subspan(size_t offset, size_t n = size_t(-1)) const
+    {
+        return span(first + offset, n == size_t(-1) ? count - offset : n);
+    }
+private:
+    T *first = nullptr;
+    size_t count = 0;
+};
+}

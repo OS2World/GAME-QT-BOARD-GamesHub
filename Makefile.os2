@@ -1,0 +1,405 @@
+# Qt 6 build for OS/2 and ArcaOS (needs gcc-c++, make and qt6-qtbase-devel).
+# A plain Makefile: qmake cannot parse the include paths of this GCC.
+SHELL = /@unixroot/usr/bin/sh
+export SHELL
+QT = /@unixroot/usr/lib/qt6
+CXXFLAGS = $(EXTRAINC) -Ios2compat -Isrc -Ios2 -std=c++2a -O2 -Zomf -march=i686 -mstackrealign -DQT_NO_IPV6 -DQT_NO_DEBUG \
+           -I. -I$(QT)/include -I$(QT)/include/QtConcurrent -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets -I$(QT)/include/QtGui -I$(QT)/include/QtCore \
+           -Isrc -Isrc/canasta -Isrc/cards -Isrc/chess -Isrc/draughts -Isrc/freecell -Isrc/hearts -Isrc/holdline -Isrc/klondike -Isrc/mahjong -Isrc/minesweeper -Isrc/noughts -Isrc/pinball -Isrc/pyramid -Isrc/reversi -Isrc/runner -Isrc/seabattle -Isrc/snake -Isrc/spider -Isrc/sudoku -Isrc/twenty48 -Isrc/twisty '-DGAMESHUB_VERSION="1.4.0"' '-DGAMESHUB_DESKTOP_ID="gameshub"'
+LDFLAGS = -Zomf -Zstack 0x2000 -Zhigh-mem -Zlinker "DISABLE 1121" -Zlinker /PM:PM -Zno-fork
+LIBS = $(EXTRALIB) -L$(QT)/lib -lQt6Multimedia_dll -lQt6Network_dll -lQt6Concurrent_dll -lQt6Widgets_dll -lQt6Gui_dll -lQt6Core_dll -lpthread -lcx
+OBJS = src_canasta_canastaai.obj src_canasta_canastaengine.obj src_cards_card.obj src_cards_cardcodec.obj src_chess_chessai.obj src_chess_chessboard.obj src_chess_chesshint.obj src_dealseed.obj src_draughts_draughtsboard.obj src_draughts_draughtshint.obj src_draughts_draughtsrecord.obj src_freecell_freecellsolver.obj src_freecell_freecelltable.obj src_hearts_heartsengine.obj src_holdline_holdlinefield.obj src_klondike_klondikesolver.obj src_klondike_klondiketable.obj src_mahjong_mahjongboard.obj src_mahjong_mahjongofficial.obj src_mahjong_mahjongplayer.obj src_mahjong_mahjongriichi.obj src_mahjong_mahjongrules.obj src_mahjong_mahjongtable.obj src_mahjong_mahjongtiles.obj src_minesweeper_minefield.obj src_minesweeper_minesolver.obj src_noughts_noughtsboard.obj src_pinball_pinballtable.obj src_pyramid_pyramidtable.obj src_reversi_ai.obj src_reversi_board.obj src_reversi_reversihint.obj src_runner_lanecourse.obj src_runner_rhythm.obj src_runner_rungoals.obj src_runner_runnercourse.obj src_runner_runperks.obj src_seabattle_seabattlegame.obj src_snake_snakeboard.obj src_spider_spidertable.obj src_sudoku_sudokugrid.obj src_sudoku_sudokusolver.obj src_twenty48_twenty48board.obj src_twisty_twistyguide.obj src_twisty_twistypuzzle.obj gameclock.obj gameview.obj boardhint.obj boardside.obj settle.obj hubwindow.obj hubtiles.obj reversiview.obj minesweeperview.obj theme.obj sound.obj legibility.obj effects.obj donate.obj donatedialog.obj preferencesdialog.obj scores.obj cardart.obj cardflight.obj hintglow.obj solitairerecord.obj wincelebration.obj chessart.obj chessview.obj klondikeview.obj freecellview.obj pyramidview.obj draughtsview.obj sudokuview.obj snakeview.obj twenty48view.obj seabattleview.obj noughtsview.obj mahjongart.obj mahjongview.obj mahjongtableview.obj mahjongtablewords.obj holdlineview.obj runnerview.obj runnerart.obj runnerchrome.obj bands.obj biomes.obj framepacer.obj laneart.obj laneview.obj twistyart.obj twistyview.obj spiderview.obj heartsview.obj canastaview.obj pinballview.obj main.obj moc_canastaview.obj moc_wincelebration.obj moc_chessview.obj moc_donatedialog.obj moc_draughtsview.obj moc_freecellview.obj moc_gameview.obj moc_heartsview.obj moc_holdlineview.obj moc_hubwindow.obj moc_klondikeview.obj moc_legibility.obj moc_mahjongtableview.obj moc_mahjongview.obj moc_minesweeperview.obj moc_noughtsview.obj moc_pinballview.obj moc_preferencesdialog.obj moc_pyramidview.obj moc_reversiview.obj moc_framepacer.obj moc_laneview.obj moc_runnerview.obj moc_seabattleview.obj moc_snakeview.obj moc_spiderview.obj moc_sudokuview.obj moc_twenty48view.obj moc_twistyview.obj qrc_sounds.obj
+
+gameshub.exe: $(OBJS)
+	g++ $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
+
+.PHONY: qm
+qm:
+	@true
+
+%.obj: %.cpp
+	g++ $(CXXFLAGS) -c -o $@ $<
+
+gameclock.obj: src/gameclock.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/gameclock.cpp
+
+gameview.obj: src/gameview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/gameview.cpp
+
+boardhint.obj: src/boardhint.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/boardhint.cpp
+
+boardside.obj: src/boardside.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/boardside.cpp
+
+settle.obj: src/settle.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/settle.cpp
+
+hubwindow.obj: src/hubwindow.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/hubwindow.cpp
+
+hubtiles.obj: src/hubtiles.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/hubtiles.cpp
+
+reversiview.obj: src/reversi/reversiview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/reversi/reversiview.cpp
+
+minesweeperview.obj: src/minesweeper/minesweeperview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/minesweeper/minesweeperview.cpp
+
+theme.obj: src/theme.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/theme.cpp
+
+sound.obj: src/sound.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/sound.cpp
+
+legibility.obj: src/legibility.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/legibility.cpp
+
+effects.obj: src/effects.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/effects.cpp
+
+donate.obj: src/donate.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/donate.cpp
+
+donatedialog.obj: src/donatedialog.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/donatedialog.cpp
+
+preferencesdialog.obj: src/preferencesdialog.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/preferencesdialog.cpp
+
+scores.obj: src/scores.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/scores.cpp
+
+cardart.obj: src/cards/cardart.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/cards/cardart.cpp
+
+cardflight.obj: src/cards/cardflight.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/cards/cardflight.cpp
+
+hintglow.obj: src/cards/hintglow.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/cards/hintglow.cpp
+
+solitairerecord.obj: src/cards/solitairerecord.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/cards/solitairerecord.cpp
+
+wincelebration.obj: src/cards/wincelebration.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/cards/wincelebration.cpp
+
+chessart.obj: src/chess/chessart.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/chess/chessart.cpp
+
+chessview.obj: src/chess/chessview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/chess/chessview.cpp
+
+klondikeview.obj: src/klondike/klondikeview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/klondike/klondikeview.cpp
+
+freecellview.obj: src/freecell/freecellview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/freecell/freecellview.cpp
+
+pyramidview.obj: src/pyramid/pyramidview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/pyramid/pyramidview.cpp
+
+draughtsview.obj: src/draughts/draughtsview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/draughts/draughtsview.cpp
+
+sudokuview.obj: src/sudoku/sudokuview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/sudoku/sudokuview.cpp
+
+snakeview.obj: src/snake/snakeview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/snake/snakeview.cpp
+
+twenty48view.obj: src/twenty48/twenty48view.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/twenty48/twenty48view.cpp
+
+seabattleview.obj: src/seabattle/seabattleview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/seabattle/seabattleview.cpp
+
+noughtsview.obj: src/noughts/noughtsview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/noughts/noughtsview.cpp
+
+mahjongart.obj: src/mahjong/mahjongart.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongart.cpp
+
+mahjongview.obj: src/mahjong/mahjongview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongview.cpp
+
+mahjongtableview.obj: src/mahjong/mahjongtableview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongtableview.cpp
+
+mahjongtablewords.obj: src/mahjong/mahjongtablewords.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongtablewords.cpp
+
+holdlineview.obj: src/holdline/holdlineview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/holdline/holdlineview.cpp
+
+runnerview.obj: src/runner/runnerview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/runnerview.cpp
+
+runnerart.obj: src/runner/runnerart.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/runnerart.cpp
+
+runnerchrome.obj: src/runner/runnerchrome.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/runnerchrome.cpp
+
+bands.obj: src/runner/bands.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/bands.cpp
+
+biomes.obj: src/runner/biomes.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/biomes.cpp
+
+framepacer.obj: src/runner/framepacer.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/framepacer.cpp
+
+laneart.obj: src/runner/laneart.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/laneart.cpp
+
+laneview.obj: src/runner/laneview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/runner/laneview.cpp
+
+twistyart.obj: src/twisty/twistyart.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/twisty/twistyart.cpp
+
+twistyview.obj: src/twisty/twistyview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/twisty/twistyview.cpp
+
+spiderview.obj: src/spider/spiderview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/spider/spiderview.cpp
+
+heartsview.obj: src/hearts/heartsview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/hearts/heartsview.cpp
+
+canastaview.obj: src/canasta/canastaview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/canasta/canastaview.cpp
+
+pinballview.obj: src/pinball/pinballview.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/pinball/pinballview.cpp
+
+main.obj: src/main.cpp 
+	g++ $(CXXFLAGS) -c -o $@ src/main.cpp
+
+moc_canastaview.cpp: src/canasta/canastaview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_wincelebration.cpp: src/cards/wincelebration.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_chessview.cpp: src/chess/chessview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_donatedialog.cpp: src/donatedialog.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_draughtsview.cpp: src/draughts/draughtsview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_freecellview.cpp: src/freecell/freecellview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_gameview.cpp: src/gameview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_heartsview.cpp: src/hearts/heartsview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_holdlineview.cpp: src/holdline/holdlineview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_hubwindow.cpp: src/hubwindow.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_klondikeview.cpp: src/klondike/klondikeview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_legibility.cpp: src/legibility.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_mahjongtableview.cpp: src/mahjong/mahjongtableview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_mahjongview.cpp: src/mahjong/mahjongview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_minesweeperview.cpp: src/minesweeper/minesweeperview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_noughtsview.cpp: src/noughts/noughtsview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_pinballview.cpp: src/pinball/pinballview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_preferencesdialog.cpp: src/preferencesdialog.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_pyramidview.cpp: src/pyramid/pyramidview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_reversiview.cpp: src/reversi/reversiview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_framepacer.cpp: src/runner/framepacer.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_laneview.cpp: src/runner/laneview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_runnerview.cpp: src/runner/runnerview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_seabattleview.cpp: src/seabattle/seabattleview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_snakeview.cpp: src/snake/snakeview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_spiderview.cpp: src/spider/spiderview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_sudokuview.cpp: src/sudoku/sudokuview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_twenty48view.cpp: src/twenty48/twenty48view.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+moc_twistyview.cpp: src/twisty/twistyview.h
+	$(QT)/bin/moc.exe -I$(QT)/include -I$(QT)/include/QtCore -I$(QT)/include/QtGui -I$(QT)/include/QtMultimedia -I$(QT)/include/QtConcurrent -I$(QT)/include/QtNetwork -I$(QT)/include/QtWidgets $< -o $@
+
+qrc_sounds.cpp: sounds.qrc qm
+	$(QT)/bin/rcc.exe -name sounds sounds.qrc -o $@
+
+src_canasta_canastaai.obj: src/canasta/canastaai.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/canasta/canastaai.cpp
+
+src_canasta_canastaengine.obj: src/canasta/canastaengine.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/canasta/canastaengine.cpp
+
+src_cards_card.obj: src/cards/card.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/cards/card.cpp
+
+src_cards_cardcodec.obj: src/cards/cardcodec.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/cards/cardcodec.cpp
+
+src_chess_chessai.obj: src/chess/chessai.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/chess/chessai.cpp
+
+src_chess_chessboard.obj: src/chess/chessboard.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/chess/chessboard.cpp
+
+src_chess_chesshint.obj: src/chess/chesshint.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/chess/chesshint.cpp
+
+src_dealseed.obj: src/dealseed.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/dealseed.cpp
+
+src_draughts_draughtsboard.obj: src/draughts/draughtsboard.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/draughts/draughtsboard.cpp
+
+src_draughts_draughtshint.obj: src/draughts/draughtshint.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/draughts/draughtshint.cpp
+
+src_draughts_draughtsrecord.obj: src/draughts/draughtsrecord.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/draughts/draughtsrecord.cpp
+
+src_freecell_freecellsolver.obj: src/freecell/freecellsolver.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/freecell/freecellsolver.cpp
+
+src_freecell_freecelltable.obj: src/freecell/freecelltable.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/freecell/freecelltable.cpp
+
+src_hearts_heartsengine.obj: src/hearts/heartsengine.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/hearts/heartsengine.cpp
+
+src_holdline_holdlinefield.obj: src/holdline/holdlinefield.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/holdline/holdlinefield.cpp
+
+src_klondike_klondikesolver.obj: src/klondike/klondikesolver.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/klondike/klondikesolver.cpp
+
+src_klondike_klondiketable.obj: src/klondike/klondiketable.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/klondike/klondiketable.cpp
+
+src_mahjong_mahjongboard.obj: src/mahjong/mahjongboard.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongboard.cpp
+
+src_mahjong_mahjongofficial.obj: src/mahjong/mahjongofficial.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongofficial.cpp
+
+src_mahjong_mahjongplayer.obj: src/mahjong/mahjongplayer.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongplayer.cpp
+
+src_mahjong_mahjongriichi.obj: src/mahjong/mahjongriichi.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongriichi.cpp
+
+src_mahjong_mahjongrules.obj: src/mahjong/mahjongrules.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongrules.cpp
+
+src_mahjong_mahjongtable.obj: src/mahjong/mahjongtable.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongtable.cpp
+
+src_mahjong_mahjongtiles.obj: src/mahjong/mahjongtiles.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/mahjong/mahjongtiles.cpp
+
+src_minesweeper_minefield.obj: src/minesweeper/minefield.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/minesweeper/minefield.cpp
+
+src_minesweeper_minesolver.obj: src/minesweeper/minesolver.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/minesweeper/minesolver.cpp
+
+src_noughts_noughtsboard.obj: src/noughts/noughtsboard.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/noughts/noughtsboard.cpp
+
+src_pinball_pinballtable.obj: src/pinball/pinballtable.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/pinball/pinballtable.cpp
+
+src_pyramid_pyramidtable.obj: src/pyramid/pyramidtable.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/pyramid/pyramidtable.cpp
+
+src_reversi_ai.obj: src/reversi/ai.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/reversi/ai.cpp
+
+src_reversi_board.obj: src/reversi/board.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/reversi/board.cpp
+
+src_reversi_reversihint.obj: src/reversi/reversihint.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/reversi/reversihint.cpp
+
+src_runner_lanecourse.obj: src/runner/lanecourse.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/runner/lanecourse.cpp
+
+src_runner_rhythm.obj: src/runner/rhythm.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/runner/rhythm.cpp
+
+src_runner_rungoals.obj: src/runner/rungoals.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/runner/rungoals.cpp
+
+src_runner_runnercourse.obj: src/runner/runnercourse.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/runner/runnercourse.cpp
+
+src_runner_runperks.obj: src/runner/runperks.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/runner/runperks.cpp
+
+src_seabattle_seabattlegame.obj: src/seabattle/seabattlegame.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/seabattle/seabattlegame.cpp
+
+src_snake_snakeboard.obj: src/snake/snakeboard.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/snake/snakeboard.cpp
+
+src_spider_spidertable.obj: src/spider/spidertable.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/spider/spidertable.cpp
+
+src_sudoku_sudokugrid.obj: src/sudoku/sudokugrid.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/sudoku/sudokugrid.cpp
+
+src_sudoku_sudokusolver.obj: src/sudoku/sudokusolver.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/sudoku/sudokusolver.cpp
+
+src_twenty48_twenty48board.obj: src/twenty48/twenty48board.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/twenty48/twenty48board.cpp
+
+src_twisty_twistyguide.obj: src/twisty/twistyguide.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/twisty/twistyguide.cpp
+
+src_twisty_twistypuzzle.obj: src/twisty/twistypuzzle.cpp
+	g++ $(CXXFLAGS) -c -o $@ src/twisty/twistypuzzle.cpp

@@ -20,7 +20,8 @@ inline constexpr std::array<int, kShips> kLengths { 5, 4, 3, 3, 2 };
 struct Square {
     int row = 0;
     int col = 0;
-    bool operator==(const Square&) const = default;
+    bool operator==(const Square& o) const { return row == o.row && col == o.col; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Square& o) const { return !(*this == o); }
 };
 
 bool inBounds(int row, int col);
@@ -38,7 +39,8 @@ struct Ship {
     bool insideTheGrid() const;
     // The same ship turned a quarter about its stern.
     Ship turned() const;
-    bool operator==(const Ship&) const = default;
+    bool operator==(const Ship& o) const { return row == o.row && col == o.col && across == o.across && length == o.length; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Ship& o) const { return !(*this == o); }
 };
 
 using Fleet = std::array<Ship, kShips>;
@@ -64,7 +66,8 @@ struct Sightings {
     std::array<bool, kShips> sunk {};
 
     Mark at(int row, int col) const { return marks[std::size_t(row * kSize + col)]; }
-    bool operator==(const Sightings&) const = default;
+    bool operator==(const Sightings& o) const { return marks == o.marks && sunk == o.sunk; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Sightings& o) const { return !(*this == o); }
 };
 
 enum class Level { Easy, Hard };

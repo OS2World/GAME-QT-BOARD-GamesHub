@@ -1,3 +1,4 @@
+#include "os2keys.h"
 #include "donate.h"
 #include "donatedialog.h"
 #include "dealseed.h"
@@ -140,6 +141,7 @@ int main(int argc, char* argv[])
 
     keepLargeGlyphs();
     QApplication app(argc, argv);
+    new Os2Keys(&app);
     // QSettings derives its file from these, so best scores land in a stable
     // place across launches.
     app.setOrganizationName(QStringLiteral("GamesHub"));

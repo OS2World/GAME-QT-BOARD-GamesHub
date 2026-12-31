@@ -46,7 +46,8 @@ struct Viewport {
     double right = 0.0;
     double bottom = 0.0;
     double outline = 1.6;
-    bool operator==(const Viewport&) const = default;
+    bool operator==(const Viewport& o) const { return pixels == o.pixels && left == o.left && top == o.top && right == o.right && bottom == o.bottom && outline == o.outline; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Viewport& o) const { return !(*this == o); }
 };
 
 // A band of scenery that repeats every `period` course units and moves

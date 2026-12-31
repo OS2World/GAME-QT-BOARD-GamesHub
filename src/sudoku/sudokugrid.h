@@ -103,7 +103,8 @@ private:
         int value = 0;
         std::uint16_t marks = 0;
         std::uint16_t struck = 0;
-        bool operator==(const Square&) const = default;
+        bool operator==(const Square& o) const { return value == o.value && marks == o.marks && struck == o.struck; }  // OS/2: GCC 9.2 cannot default it
+    bool operator!=(const Square& o) const { return !(*this == o); }
     };
     struct Change {
         int cell = 0;
