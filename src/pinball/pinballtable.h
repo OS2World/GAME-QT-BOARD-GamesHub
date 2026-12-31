@@ -83,6 +83,7 @@ public:
         QPointF at;
         QPointF velocity;
         bool inLane = false;
+        bool leavingSaucer = false; // A kicked ball stays free until it clears the catch radius.
     };
 
     // Something that happened on the table: what, where, and what it scored.

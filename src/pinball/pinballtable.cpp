@@ -672,7 +672,9 @@ PinballTable::Fate PinballTable::stepBall(Ball& b, double dt)
         return Fate::Rolling;
     }
 
-    if (lengthOf(b.at - kSaucer) < kSaucerCatch && lengthOf(b.velocity) < kSaucerMaxSpeed)
+    if (lengthOf(b.at - kSaucer) >= kSaucerCatch)
+        b.leavingSaucer = false;
+    else if (!b.leavingSaucer && lengthOf(b.velocity) < kSaucerMaxSpeed)
         return Fate::Caught;
     if (b.at.y() - m_ballRadius > kDrainY)
         return Fate::Drained;
@@ -751,7 +753,7 @@ void PinballTable::advanceSaucer(double seconds)
     m_saucerClock -= seconds;
     if (m_saucerClock > 0.0)
         return;
-    m_balls.push_back({ kSaucer + QPointF(-4, 6), kSaucerKick, false });
+    m_balls.push_back({ kSaucer + QPointF(-4, 6), kSaucerKick, false, true });
     --m_saucerQueue;
     m_saucerClock = kSaucerGap;
 }

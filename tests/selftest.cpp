@@ -3119,6 +3119,37 @@ void pinballLockAndMultiball()
           "pinball: the ball ends only when the last ball drains");
 }
 
+void pinballKicksClearOfSaucer()
+{
+    PinballTable t = pinballInPlay();
+    dropInSaucer(t);
+    t.launch();
+    dropInSaucer(t);
+    check(t.multiball() && t.inSaucer() == 2 && t.balls().size() == 1,
+          "pinball saucer: multiball starts with two balls waiting to be kicked");
+    t.takeEvents();
+
+    // Hold the launched ball aside and let the saucer kicks play out.
+    for (int frame = 0; frame < 96; ++frame) {
+        t.placeBall(0, { 130, 200 }, { 0, 0 });
+        t.advance(1.0 / 60.0);
+    }
+    const int jackpots = pinballCount(t.takeEvents(), PinEvent::Kind::Jackpot);
+    check(t.balls().size() == 3 && t.inSaucer() == 0 && jackpots == 0,
+          qPrintable(QStringLiteral("pinball saucer: both kicked balls stay out (in play: %1, queued: %2, jackpots: %3)")
+                         .arg(t.balls().size()).arg(t.inSaucer()).arg(jackpots)));
+
+    for (int ball = 0; ball < 3 && !t.balls().empty(); ++ball)
+        drainOne(t);
+    check(t.ballsLeft() == 2 && t.takeBallLost(),
+          qPrintable(QStringLiteral("pinball saucer: draining all three balls costs one turn (%1 turns left)")
+                         .arg(t.ballsLeft())));
+    // Each remaining turn has a saver that returns the ball once.
+    for (int drain = 0; drain < 4 && !t.gameOver() && !t.balls().empty(); ++drain)
+        drainOne(t);
+    check(t.gameOver(), "pinball saucer: the game ends after the remaining balls drain");
+}
+
 // GHUB-0429: the lock can be reached. Shots from both flippers' reach, as in
 // pinballToysKeepTheBallUp: how many drop into the saucer within two seconds.
 void pinballLockReachable()
@@ -16856,6 +16887,7 @@ int main()
     pinballMissions();
     pinballEndOfBallBonus();
     pinballLockAndMultiball();
+    pinballKicksClearOfSaucer();
     pinballLockReachable();
     pinballNudgeAndTilt();
     pinballToysKeepTheBallUp();
