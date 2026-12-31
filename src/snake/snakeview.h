@@ -34,6 +34,8 @@ public:
     // snake keeps moving on a board nobody is watching and runs into a wall
     // while you are in another game.
     void deactivate() override;
+    // A running game waits for the player to unpause it after a hub dialog.
+    void pauseForDialog();
     // One turn is one step, steered by the board's pilot.
     bool advanceForShot(int turns) override;
 

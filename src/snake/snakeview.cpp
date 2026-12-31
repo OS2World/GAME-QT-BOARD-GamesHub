@@ -246,6 +246,12 @@ void SnakeView::deactivate()
     stopClocks();
 }
 
+void SnakeView::pauseForDialog()
+{
+    if (m_running)
+        m_pause->setChecked(true);
+}
+
 void SnakeView::step()
 {
     const std::deque<QPoint> before = m_board.snake();

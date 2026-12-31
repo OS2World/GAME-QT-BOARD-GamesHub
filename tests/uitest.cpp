@@ -1444,6 +1444,7 @@ void settingsWarningStaysOnThePlaySurface()
     {
         HubWindow hub;
         hub.show();
+        hub.resize(1000, 800);
         hub.openGameNamed(QStringLiteral("Reversi"));
         pump(1400); // past the autosave interval, so a write is tried and fails
         GameView* view = hub.findChild<GameView*>();
@@ -1454,10 +1455,16 @@ void settingsWarningStaysOnThePlaySurface()
         check(banner != nullptr && banner->isVisible()
                   && banner->text().contains(QStringLiteral("cannot be saved")),
               "settings warning: a store that cannot be written shows a banner on the play surface");
+        const auto bannerOnTop = [banner] {
+            return banner != nullptr && banner->parentWidget()->childAt(banner->geometry().center()) == banner;
+        };
         hub.openGameNamed(QStringLiteral("Chess"));
-        pump(20);
-        check(banner != nullptr && banner->isVisible(),
-              "settings warning: and opening another game does not clear it");
+        check(bannerOnTop(), "settings warning: the banner is on top after opening another game");
+        QAction* back = hub.findChild<QAction*>(QStringLiteral("backAction"));
+        if (back != nullptr)
+            back->trigger();
+        check(back != nullptr && !back->isVisible() && bannerOnTop(),
+              "settings warning: the banner is on top after returning to All Games");
         if (banner != nullptr) {
             QMouseEvent press(QEvent::MouseButtonPress, QPointF(5, 5), QPointF(5, 5),
                               Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
@@ -1468,6 +1475,39 @@ void settingsWarningStaysOnThePlaySurface()
     }
     QFile::setPermissions(dirPath, was);
     QSettings().remove(QStringLiteral("probe"));
+}
+
+void snakeWaitsWhileRulesAreOpen()
+{
+    HubWindow hub;
+    hub.setRemembering(false);
+    hub.show();
+    auto* tile = hub.findChild<QPushButton*>(QStringLiteral("tile/Snake"));
+    if (tile != nullptr)
+        tile->click();
+    auto* snake = hub.findChild<SnakeView*>();
+    auto* rules = hub.findChild<QAction*>(QStringLiteral("rulesAction"));
+    check(snake != nullptr && rules != nullptr && rules->isEnabled(),
+          "snake rules: opening Snake from its tile enables How to play");
+    if (snake == nullptr || rules == nullptr || !rules->isEnabled())
+        return;
+
+    drain();
+    pressKey(snake, Qt::Key_Right);
+    check(activeTimers(snake) > 0, "snake rules: Snake is running before opening How to play");
+    const QPoint head = snake->boardForTest().head();
+    bool shown = false;
+    QTimer::singleShot(4 * snake->stepIntervalMs(), Qt::PreciseTimer, &hub, [&] {
+        auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        shown = dialog != nullptr && dialog->objectName() == QStringLiteral("rulesDialog");
+        check(shown && snake->boardForTest().head() == head,
+              "snake rules: the snake has not moved while How to play is open");
+        if (dialog != nullptr)
+            dialog->reject();
+    });
+    rules->trigger();
+    check(shown && activeTimers(snake) == 0, "snake rules: closing How to play leaves Snake paused");
+    hub.close();
 }
 
 // GHUB-0439: Winnable Deals Only is kept between sessions, and while it is
@@ -15880,6 +15920,7 @@ int main(int argc, char* argv[])
     openingAGameDoesNotRewriteItsSave();
     aRefusedMahjongSaveSaysSo();
     settingsWarningStaysOnThePlaySurface();
+    snakeWaitsWhileRulesAreOpen();
     smallHubFixes();
 
     aHintRingsTheCardThenTheTarget<KlondikeView>(QStringLiteral("klondike"));

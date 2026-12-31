@@ -702,7 +702,7 @@ void HubWindow::buildMenus()
     preferencesAction->setStatusTip(tr("Sound, volume, large play and reminders, for every game"));
     connect(preferencesAction, &QAction::triggered, this, [this] {
         PreferencesDialog dialog(this);
-        dialog.exec();
+        runGameDialog(dialog);
         // The dialog sets Sound directly. The toolbar switch follows here; its
         // own toggled handler then writes the matching label. Large play needs
         // no such line -- its switch listens to Legibility::changed.
@@ -729,7 +729,7 @@ void HubWindow::buildMenus()
     donateAction->setStatusTip(tr("Ways to support the collection"));
     connect(donateAction, &QAction::triggered, this, [this] {
         DonateDialog dialog(false, this);
-        dialog.exec();
+        runGameDialog(dialog);
     });
     helpMenu->addAction(donateAction);
 }
@@ -1216,6 +1216,7 @@ void HubWindow::showMenu()
     m_status->setText(tr("%n games. Pick one.", nullptr, int(m_entries.size())));
     keepChosenSize(before);
     restoreGeometryOnce();
+    m_troubleNotice->raise();
 }
 
 void HubWindow::openGame(int index)
@@ -1284,6 +1285,7 @@ void HubWindow::openGame(int index)
         m_status->setText(refused);
         showResumeNotice(refused);
     }
+    m_troubleNotice->raise();
 }
 
 void HubWindow::addHelpAction(QAction* action)
@@ -1308,6 +1310,24 @@ bool HubWindow::openGameNamed(const QString& name)
         }
     }
     return false;
+}
+
+void HubWindow::runGameDialog(QDialog& dialog)
+{
+    GameView* view = nullptr;
+    for (const Entry& entry : std::as_const(m_entries)) {
+        if (entry.category == Category::Arcade && isOpen(entry)) {
+            view = entry.view;
+            break;
+        }
+    }
+    if (auto* snake = qobject_cast<SnakeView*>(view))
+        snake->pauseForDialog();
+    if (view != nullptr)
+        view->deactivate();
+    dialog.exec();
+    if (view != nullptr && view == currentView())
+        view->activate();
 }
 
 void HubWindow::showRules()
@@ -1340,7 +1360,7 @@ void HubWindow::showRules()
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(buttons);
     dialog.resize(Legibility::instance().enabled() ? QSize(680, 720) : QSize(560, 620));
-    dialog.exec();
+    runGameDialog(dialog);
 }
 
 void HubWindow::setGameActions(GameView* view)

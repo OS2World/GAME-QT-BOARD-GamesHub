@@ -8,6 +8,7 @@
 #include <functional>
 
 class GameView;
+class QDialog;
 class QStackedWidget;
 class QToolBar;
 #include <QHash>
@@ -97,6 +98,8 @@ private:
     void setGameActions(GameView* view);
     // Shows the open game's rules in the shared window.
     void showRules();
+    // Runs a hub dialog while the open arcade game is suspended.
+    void runGameDialog(QDialog& dialog);
     GameView* currentView() const;
     // One window size and position for the whole app (GHUB-0060), written on
     // the way out of every page and restored once, when the window first opens.
