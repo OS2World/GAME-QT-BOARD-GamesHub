@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: GHUB=483 -->
+<!-- ants-roadmap-id-high-water: GHUB=484 -->
 
 # Games Hub — Roadmap
 
@@ -9777,6 +9777,16 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 3.
 
+- 📋 [GHUB-0484] **Canasta: the best score is recorded after a loss as well as a win.**
+  Found while checking GHUB-0482. src/canasta/canastaview.cpp calls
+  Scores::recordHigh(canastaBestScore(), team(0).score) whatever the winner;
+  README and the new summary line call it the best winning score.
+  Fix: record only when winner() == 0, with a test that a lost game leaves it.
+  **Layman:** Canasta's 'best winning score' can show a score from a game you lost.
+  Kind: fix.
+  Source: review-of-GHUB-0482-2026-12-31.
+  Priority: 3.
+
 ### Fixes 5 — board, puzzle and arcade games
 
 - ✅ [GHUB-0306] **Puzzle and arcade games: Pinball: a flipper stays up after Play Again if its key was released during the game-over box.**
@@ -13080,6 +13090,11 @@ question can be changed afterwards.
   the 1 MiB release-list cap. Lost or replaced key: next release signed
   with a new key and older copies download it by hand once; coordinate
   custody with the claude-config session, which backs up keys.
+  2026-12-31: the updater now takes downloads from github.com only
+  (d5639f3), as SECURITY.md promises. Still open: the owner makes the
+  Ed25519 key, sets UPDATE_SIGNING_KEY in a GitHub environment limited
+  to v* tags, and sends the 32 public bytes for src/update/updatekey.h;
+  release.yml's signing job then names that environment.
   **Layman:** Games Hub checks GitHub for a newer release, shows the changelog for every version you have missed, and updates itself when you say yes.
   Kind: feature.
   Source: user-request-2026-08-20.
