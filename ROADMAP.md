@@ -1,6 +1,6 @@
 <!-- ants-roadmap-format: 1 -->
 <!-- Generated from the Ants Terminal roadmap store. Edit it with roadmap_log; hand edits are discarded by the next write. -->
-<!-- ants-roadmap-id-high-water: GHUB=474 -->
+<!-- ants-roadmap-id-high-water: GHUB=483 -->
 
 # Games Hub — Roadmap
 
@@ -9111,6 +9111,16 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: session-2026-12-05.
 
+- 📋 [GHUB-0483] **The local pipeline leaves the updater switched on in build/, which README installs from.**
+  Review: review-code 2026-12-23, lane 07 (high).
+  Files: .github/workflows/ci.yml, scripts/local-ci.sh, README.md, CMakeLists.txt.
+  The pipeline configures build/ with GAMESHUB_UPDATER=ON, and the cache keeps it.
+  Fix: a tree of its own for the pipeline, or an install that refuses an updater build.
+  **Layman:** Following the README's install steps after running the checks can install a copy with update code in it, which the project promises it never has.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 2.
+
 ### Fixes 3 — the hub, saves and screenshots
 
 - ✅ [GHUB-0283] **Loading a saved game checks how many pieces there are, not what they are, in several games.**
@@ -9371,6 +9381,16 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: review-code-2026-12-23.
   Priority: 1.
+
+- 📋 [GHUB-0477] **Escape inside a game is taken by the hub's All Games shortcut.**
+  Review: review-code 2026-12-23, lanes 14 and 20 (high), reached independently.
+  Files: src/hubwindow.cpp (Back action shortcut), src/gameview.*, the views
+  with a Key_Escape case (chess, hearts and others).
+  No view accepts ShortcutOverride, so the window-wide Escape shortcut wins.
+  **Layman:** Pressing Escape to put down a chess piece or clear your Hearts pass throws you out to the games list instead.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 2.
 
 ### Fixes 4 — card games
 
@@ -9729,6 +9749,34 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
+- 📋 [GHUB-0478] **Klondike: quick clicks on the stock lose every second turn.**
+  Review: review-code 2026-12-23, lane 18 (high).
+  Files: src/klondike/klondikeview.cpp (mouseDoubleClickEvent).
+  The double-click handler returns without dealing on the stock.
+  **Layman:** In Klondike, clicking the deck quickly turns only every other card.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 2.
+
+- 📋 [GHUB-0479] **FreeCell: a refused double-click leaves the card drawn as held.**
+  Review: review-code 2026-12-23, lane 19 (high).
+  Files: src/freecell/freecellview.cpp (double-click put-back branch); Klondike's
+  dropKeyHold() has the same shape.
+  Early returns skip update().
+  **Layman:** In FreeCell, double-clicking a card that cannot go home leaves it looking picked up when it is not.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 3.
+
+- 📋 [GHUB-0482] **Canasta: the best score is kept but never shown.**
+  Review: review-code 2026-12-23, lane 09 (high).
+  Files: src/canasta/canastaview.cpp (game-over summary), src/scores.*.
+  README promises it; Klondike, Hearts and Pinball read theirs back.
+  **Layman:** Canasta remembers your highest winning score but never shows it to you.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 3.
+
 ### Fixes 5 — board, puzzle and arcade games
 
 - ✅ [GHUB-0306] **Puzzle and arcade games: Pinball: a flipper stays up after Play Again if its key was released during the game-over box.**
@@ -9864,6 +9912,26 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
+- 📋 [GHUB-0475] **Pinball: the saucer re-catches the ball it kicks out, so multiball never ends.**
+  Review: review-code 2026-12-23, lane 21 (critical).
+  Files: src/pinball/pinballtable.cpp (saucer kick and catch).
+  A kicked ball starts inside kSaucerCatch, with no exemption, so it is caught
+  again every ~0.6 s and pays a jackpot each time; loseBall() never runs.
+  **Layman:** In pinball, after the two locked balls are freed, the hole keeps catching them again, so the game never ends.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — A game that cannot end.
+
+- 📋 [GHUB-0481] **Twisty Cube: a game reopened while paused needs P twice to carry on.**
+  Review: review-code 2026-12-23, lane 23 (high).
+  Files: src/twisty/twistyview.cpp (restoreState).
+  The Pause button is synced before the clock is restored; Minesweeper and
+  Sudoku sync after.
+  **Layman:** In the Twisty Cube, a game you left paused needs the P key pressed twice before it carries on.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 3.
+
 ### Fixes 6 — Mahjong
 
 - ✅ [GHUB-0312] **Mahjong: Score sheet's running totals start at 0 and omit end-of-game riichi sticks, so they disagree with the plates under Riichi.**
@@ -9991,6 +10059,16 @@ type. The review reports stay on the reviewing machine.
   **Layman:** Whether Riichi may be declared with almost no tiles left is a rule for you to decide.
   Kind: fix.
   Source: full-review-2026-12-04.
+
+- 📋 [GHUB-0476] **Mahjong Solitaire: Undo puts the tiles back in the Steps heap whatever the shape.**
+  Review: review-code 2026-12-23, lane 11 (critical).
+  Files: src/mahjong/mahjongview.cpp (undo), src/mahjong/mahjongboard.h (restore default).
+  Board::restore defaults the shape to Steps; undo also pops history even
+  when restore refuses.
+  **Layman:** In Mahjong Solitaire, Undo in Four Towers, Causeway or Crossroads scrambles the tiles into another shape or silently does nothing.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 1 — Undo corrupts three of four shapes.
 
 ### Fixes 7 — Ruin Runner and Hold the Line
 
@@ -10168,6 +10246,15 @@ type. The review reports stay on the reviewing machine.
   **Layman:** Three small Lanes details where the intended look or pacing is yours to say.
   Kind: fix.
   Source: full-review-2026-12-04.
+
+- 📋 [GHUB-0480] **Hold the Line: the ground and rails stay put when Large play is switched.**
+  Review: review-code 2026-12-23, lane 22 (high).
+  Files: src/holdline/holdlineview.cpp (backdrop cache).
+  The cached backdrop is rebuilt only on a size change; no applyLegibility override.
+  **Layman:** In Hold the Line, switching Large play moves the cannon but leaves the ground and walls drawn in the old place.
+  Kind: fix.
+  Source: review-code-2026-12-23.
+  Priority: 3.
 
 ### Fixes 8 — the score book
 
