@@ -109,7 +109,8 @@ jobs:
       - name: Build
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-                -DCMAKE_INSTALL_PREFIX=/usr -DGAMESHUB_UPDATER=ON
+                -DCMAKE_INSTALL_PREFIX=/usr -DGAMESHUB_UPDATER=ON \
+                -DGAMESHUB_PACKAGE_UPDATER=ON
           cmake --build build
 
       # The suite, on the very commit being packaged. ci.yml cannot trigger on

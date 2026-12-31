@@ -432,10 +432,15 @@ maintainer's tool and needs that machine.
 
 ### Installing
 
-Adds **Games** to the application menu with its own icon:
+Use a separate build folder for installation. Running `scripts/local-ci.sh`
+enables the self-updater in `build/`. These commands build with the updater
+off and add **Games** to the application menu with its own icon.
 
 ```bash
-cmake --install build
+cmake -S . -B build-default -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX="$HOME/.local" -DGAMESHUB_UPDATER=OFF
+cmake --build build-default --target gameshub
+cmake --install build-default
 ```
 
 Set `CMAKE_INSTALL_PREFIX` when configuring, as above — the `.desktop` file

@@ -120,8 +120,10 @@ endif()
 # `cmake --install`, a distribution package, a Flatpak -- is replaced by its
 # own package manager, so it carries no update code at all: an updater that
 # overwrites a file it does not own is worse than none. CI's Linux leg checks a
-# default build for update symbols, which is what holds this line.
-option(GAMESHUB_UPDATER "Build the self-updater (release downloads only)" OFF)
+# default build for update symbols, and the install rules below refuse an
+# updater build unless release packaging opts in (GHUB-0483).
+option(GAMESHUB_UPDATER "Build the self-updater (release downloads and CI)" OFF)
+option(GAMESHUB_PACKAGE_UPDATER "Allow installing an updater build for release packaging" OFF)
 
 # GHUB-0044. The OBS recipes in packaging/obs/ turn this on, and nothing else
 # should: it installs the desktop entry, icon and AppStream file under the
@@ -632,14 +634,20 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
-# Desktop integration. `cmake --install build` puts the hub in the application
-# menu; the .desktop file needs the absolute Exec path because ~/.local/bin is
-# not always on the desktop session's PATH.
+# Desktop integration. `cmake --install build-default` puts the hub in the
+# application menu; the .desktop file needs the absolute Exec path because
+# ~/.local/bin is not always on the desktop session's PATH.
 # ---------------------------------------------------------------------------
 include(GNUInstallDirs)
 
 configure_file(packaging/gameshub.desktop.in
                ${CMAKE_CURRENT_BINARY_DIR}/gameshub.desktop @ONLY)
+
+if(GAMESHUB_UPDATER AND NOT GAMESHUB_PACKAGE_UPDATER)
+    install(CODE [[
+        message(FATAL_ERROR "This build includes the self-updater; install from a tree configured without GAMESHUB_UPDATER, such as build-default")
+    ]])
+endif()
 
 install(TARGETS gameshub RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(GAMESHUB_DISTRO_PACKAGE)
