@@ -5,7 +5,7 @@
 * Original: https://github.com/milnet01/games-hub, version 1.4.0.
 * Licence: MIT (COPYING).
 * **Alt+Enter** switches between full screen and window, **Ctrl+X** quits.
-* Needs the `qt6-qtbase`, `qt6-qtbase-gui` and `libcx` packages.
+* Needs the `qt6-qtbase`, `qt6-qtbase-gui`, `qt6-qtmultimedia` and `libcx` packages.
 * Build on ArcaOS with `compile.cmd` (needs `gcc-c++`, `make`, `qt6-qtbase-devel`).
 * Tried only in an ArcaOS virtual machine.
 
