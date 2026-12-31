@@ -407,17 +407,22 @@ void clickAt(QWidget* w, QPointF pos, Qt::MouseButton button)
     QCoreApplication::sendEvent(w, &release);
 }
 
-// What Qt delivers for a double-click: a whole click, then the double-click
-// event in place of the second press, then its release.
-void doubleClickAt(QWidget* w, QPointF pos)
+void finishDoubleClickAt(QWidget* w, QPointF pos)
 {
-    clickAt(w, pos, Qt::LeftButton);
     QMouseEvent twice(QEvent::MouseButtonDblClick, pos, w->mapToGlobal(pos), Qt::LeftButton,
                       Qt::LeftButton, Qt::NoModifier);
     QCoreApplication::sendEvent(w, &twice);
     QMouseEvent release(QEvent::MouseButtonRelease, pos, w->mapToGlobal(pos), Qt::LeftButton,
                         Qt::NoButton, Qt::NoModifier);
     QCoreApplication::sendEvent(w, &release);
+}
+
+// What Qt delivers for a double-click: a whole click, then the double-click
+// event in place of the second press, then its release.
+void doubleClickAt(QWidget* w, QPointF pos)
+{
+    clickAt(w, pos, Qt::LeftButton);
+    finishDoubleClickAt(w, pos);
 }
 
 // 2048 is played on the keyboard rather than with the mouse. A synthetic key
@@ -488,6 +493,40 @@ QImage renderOf(QWidget* w)
     canvas.fill(Qt::black);
     w->render(&canvas);
     return canvas.toImage();
+}
+
+template <typename View>
+class SolitairePaintProbe : public View
+{
+public:
+    int paints = 0;
+
+protected:
+    void paintEvent(QPaintEvent* event) override
+    {
+        ++paints;
+        View::paintEvent(event);
+    }
+};
+
+template <typename View>
+void checkRefusedDoubleClick(SolitairePaintProbe<View>& view, QAction* undo, const char* label)
+{
+    clickAt(&view, QPointF(2, view.height() / 2.0), Qt::LeftButton);
+    drain();
+    const QImage atRest = renderOf(&view);
+    const QPointF card = view.cursorRect().center();
+    clickAt(&view, card, Qt::LeftButton);
+    drain();
+    check(view.holdingARun() && renderOf(&view) != atRest,
+          "solitaire double-click setup: the first click draws the card held");
+    const int paintsWhileHeld = view.paints;
+    finishDoubleClickAt(&view, card);
+    drain();
+    // renderOf forces paint, so first check that the event queued one itself.
+    check(view.paints > paintsWhileHeld && !view.holdingARun() && view.flightsInTheAir() == 0
+              && undo != nullptr && !undo->isEnabled() && renderOf(&view) == atRest,
+          label);
 }
 
 // ---- frameCost (GHUB-0049) ----
@@ -3302,7 +3341,7 @@ void boardsTakeTheKeyboard()
         for (int col = 2; col < 7; ++col)
             cardcodec::writePile(out, {});
 
-        KlondikeView klondike;
+        SolitairePaintProbe<KlondikeView> klondike;
         klondike.resize(820, 620);
         klondike.show();
         pump(20);
@@ -3321,6 +3360,19 @@ void boardsTakeTheKeyboard()
                         Qt::LeftButton);
             };
             const QPointF stockAt = klondike.cursorRect().center(); // the cursor opens there
+            clickAt(&klondike, stockAt, Qt::LeftButton);
+            const QByteArray oneDraw = klondike.saveState();
+            clickAt(&klondike, stockAt, Qt::LeftButton);
+            const QByteArray twoDraws = klondike.saveState();
+            check(klondike.restoreState(blob), "klondike stock double-click: the table resets");
+            doubleClickAt(&klondike, stockAt);
+            check(twoDraws != oneDraw && klondike.saveState() == twoDraws,
+                  "GHUB-0478 klondike: a stock double-click deals as two stock presses");
+            check(klondike.restoreState(blob), "klondike refused double-click: the table resets");
+            pressKey(&klondike, Qt::Key_Down);
+            checkRefusedDoubleClick(klondike, clickUndo,
+                                    "klondike: a refused double-click repaints the king in place");
+
             pressKey(&klondike, Qt::Key_Down);
             pressKey(&klondike, Qt::Key_Right);
             clickCursor(true);
@@ -3593,11 +3645,14 @@ void boardsTakeTheKeyboard()
         for (int i = 0; i < FreeCellView::kCells + 4; ++i)
             cardcodec::writePile(out, {}); // the cells, then the foundations
 
-        FreeCellView freecell;
+        SolitairePaintProbe<FreeCellView> freecell;
         freecell.resize(900, 640);
         freecell.show();
         pump(20);
         check(freecell.restoreState(blob), "freecell: a hand-built table loads");
+        checkRefusedDoubleClick(freecell, undoAction(freecell),
+                                "GHUB-0479 freecell: a refused double-click repaints the eight in place");
+        check(freecell.restoreState(blob), "freecell: the table resets for click-to-move checks");
 
         // Click to move (GHUB-0069), as Klondike's above.
         {
@@ -5028,6 +5083,31 @@ void mahjongTableRiichi()
     }
     QSettings().remove(QStringLiteral("mahjong4/ruleSet"));
     QSettings().remove(QStringLiteral("mahjong4/length"));
+}
+
+void holdLineRedrawsItsBackdrop()
+{
+    Legibility& legibility = Legibility::instance();
+    const bool wasEnabled = legibility.enabled();
+    legibility.setEnabledForSession(false);
+    HoldLineView game;
+    const QSize size(600, 700);
+    game.resize(size);
+    game.show();
+    drain();
+    const QImage ordinary = renderOf(&game);
+
+    legibility.setEnabledForSession(true);
+    const QImage switched = renderOf(&game);
+    // A resize forces the backdrop to be rebuilt. Compare at the original
+    // size on the same field so the stars and the live objects match.
+    game.resize(size + QSize(1, 1));
+    game.resize(size);
+    const QImage rebuilt = renderOf(&game);
+    legibility.setEnabledForSession(false);
+    check(switched == rebuilt && rebuilt != ordinary && renderOf(&game) == ordinary,
+          "GHUB-0480 hold the line: switching Large play redraws the backdrop without a resize");
+    legibility.setEnabledForSession(wasEnabled);
 }
 
 // ---- holdLinePausesAndKeepsItsTable (GHUB-0237) ----
@@ -16001,6 +16081,7 @@ int main(int argc, char* argv[])
     mahjongTableWaitsAndKeepsItsPlace();
     mahjongTableKeepsItsCorner();
     mahjongTableRiichi();
+    holdLineRedrawsItsBackdrop();
     holdLinePausesAndKeepsItsTable();
     runnerPausesAndKeepsItsTable();
     laneRunnerSteersAndSharesTheTable();

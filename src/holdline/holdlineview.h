@@ -29,6 +29,7 @@ public:
     QString rulesText() const override;
     // No cards on this field.
     double smallestCardWidth() const override { return 0.0; }
+    void applyLegibility(bool enabled) override;
     void activate() override;
     // A pause, not a stop: activate() picks the game back up, unless the
     // player had paused it themselves.

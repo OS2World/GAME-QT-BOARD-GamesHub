@@ -879,6 +879,10 @@ void KlondikeView::mouseDoubleClickEvent(QMouseEvent* event)
 {
     if (event->button() != Qt::LeftButton)
         return;
+    if (pileOrigin(PileKind::Stock, 0).contains(event->position())) {
+        mousePressEvent(event);
+        return;
+    }
     landHiddenCards();
 
     // The first click of the pair picked the card up (GHUB-0069). Put it back
@@ -886,10 +890,12 @@ void KlondikeView::mouseDoubleClickEvent(QMouseEvent* event)
     // below plays a card nobody pointed at.
     if (m_keyHolding) {
         dropKeyHold();
+        clampCursor();
+        update();
     }
 
     const Spot s = hitTest(event->position());
-    if (!s.valid || s.kind == PileKind::Stock || s.index < 0)
+    if (!s.valid || s.index < 0)
         return;
 
     // Where the card is standing, and which foundations hold what, BEFORE the

@@ -527,7 +527,13 @@ void HoldLineView::resizeEvent(QResizeEvent* event)
     m_backdrop = QPixmap();
 }
 
-// ---- the backdrop: drawn once per size ----
+void HoldLineView::applyLegibility(bool enabled)
+{
+    m_backdrop = QPixmap();
+    GameView::applyLegibility(enabled);
+}
+
+// ---- the backdrop: cached until the field geometry changes ----
 
 void HoldLineView::buildBackdrop()
 {

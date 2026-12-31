@@ -776,6 +776,9 @@ void FreeCellView::mouseDoubleClickEvent(QMouseEvent* event)
         m_table.putBack(m_dragFrom.kind, m_dragFrom.pile, m_drag);
         m_keyHolding = false;
         m_drag.clear();
+        m_undoAction->setEnabled(m_table.canUndo());
+        clampCursor();
+        update();
     }
     const Spot s = hitTest(event->position());
     if (!s.valid || s.index < 0 || s.kind == PileKind::Foundation)
