@@ -9111,7 +9111,7 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: session-2026-12-05.
 
-- 📋 [GHUB-0483] **The local pipeline leaves the updater switched on in build/, which README installs from.**
+- ✅ [GHUB-0483] **The local pipeline leaves the updater switched on in build/, which README installs from.**
   Review: review-code 2026-12-23, lane 07 (high).
   Files: .github/workflows/ci.yml, scripts/local-ci.sh, README.md, CMakeLists.txt.
   The pipeline configures build/ with GAMESHUB_UPDATER=ON, and the cache keeps it.
@@ -9364,7 +9364,7 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
-- 📋 [GHUB-0472] **Hub: the "settings cannot be saved" warning is hidden under the page being opened**
+- ✅ [GHUB-0472] **Hub: the "settings cannot be saved" warning is hidden under the page being opened**
   Review: review-code 2026-12-23 (partial run, lane 03), confirmed by finding-checker (offscreen probe).
   Files: src/hubwindow.cpp (openGame, showMenu, layOutTroubleNotice), tests/uitest.cpp.
   The banner is a child of m_stack and is raised only on layout; a page switch puts the new page over it while isVisible() stays true, so the existing check passes. Fix: raise() the banner after each page switch. Test: stack->childAt(banner centre) == banner after opening a game.
@@ -9373,7 +9373,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 1.
 
-- 📋 [GHUB-0473] **Hub: Snake, Pinball and the other real-time games keep running behind How to play, Preferences and Support**
+- ✅ [GHUB-0473] **Hub: Snake, Pinball and the other real-time games keep running behind How to play, Preferences and Support**
   Review: review-code 2026-12-23 (partial run, lane 03), confirmed by finding-checker.
   Files: src/hubwindow.cpp (three dialog.exec() calls), src/snakeview.cpp, runner views.
   No deactivate() around the modal dialogs, so game timers keep firing. Fix: one helper that deactivates the current view, execs, then activates it; Snake should come back paused. Test: start Snake, open How to play, wait several steps inside the dialog; the board is unchanged.
@@ -9382,7 +9382,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 1.
 
-- 📋 [GHUB-0477] **Escape inside a game is taken by the hub's All Games shortcut.**
+- ✅ [GHUB-0477] **Escape inside a game is taken by the hub's All Games shortcut.**
   Review: review-code 2026-12-23, lanes 14 and 20 (high), reached independently.
   Files: src/hubwindow.cpp (Back action shortcut), src/gameview.*, the views
   with a Key_Escape case (chess, hearts and others).
@@ -9749,7 +9749,7 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
-- 📋 [GHUB-0478] **Klondike: quick clicks on the stock lose every second turn.**
+- ✅ [GHUB-0478] **Klondike: quick clicks on the stock lose every second turn.**
   Review: review-code 2026-12-23, lane 18 (high).
   Files: src/klondike/klondikeview.cpp (mouseDoubleClickEvent).
   The double-click handler returns without dealing on the stock.
@@ -9758,7 +9758,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 2.
 
-- 📋 [GHUB-0479] **FreeCell: a refused double-click leaves the card drawn as held.**
+- ✅ [GHUB-0479] **FreeCell: a refused double-click leaves the card drawn as held.**
   Review: review-code 2026-12-23, lane 19 (high).
   Files: src/freecell/freecellview.cpp (double-click put-back branch); Klondike's
   dropKeyHold() has the same shape.
@@ -9768,7 +9768,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 3.
 
-- 📋 [GHUB-0482] **Canasta: the best score is kept but never shown.**
+- ✅ [GHUB-0482] **Canasta: the best score is kept but never shown.**
   Review: review-code 2026-12-23, lane 09 (high).
   Files: src/canasta/canastaview.cpp (game-over summary), src/scores.*.
   README promises it; Klondike, Hearts and Pinball read theirs back.
@@ -9922,7 +9922,7 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
-- 📋 [GHUB-0475] **Pinball: the saucer re-catches the ball it kicks out, so multiball never ends.**
+- ✅ [GHUB-0475] **Pinball: the saucer re-catches the ball it kicks out, so multiball never ends.**
   Review: review-code 2026-12-23, lane 21 (critical).
   Files: src/pinball/pinballtable.cpp (saucer kick and catch).
   A kicked ball starts inside kSaucerCatch, with no exemption, so it is caught
@@ -9932,7 +9932,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 1 — A game that cannot end.
 
-- 📋 [GHUB-0481] **Twisty Cube: a game reopened while paused needs P twice to carry on.**
+- ✅ [GHUB-0481] **Twisty Cube: a game reopened while paused needs P twice to carry on.**
   Review: review-code 2026-12-23, lane 23 (high).
   Files: src/twisty/twistyview.cpp (restoreState).
   The Pause button is synced before the clock is restored; Minesweeper and
@@ -10070,7 +10070,7 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
-- 📋 [GHUB-0476] **Mahjong Solitaire: Undo puts the tiles back in the Steps heap whatever the shape.**
+- ✅ [GHUB-0476] **Mahjong Solitaire: Undo puts the tiles back in the Steps heap whatever the shape.**
   Review: review-code 2026-12-23, lane 11 (critical).
   Files: src/mahjong/mahjongview.cpp (undo), src/mahjong/mahjongboard.h (restore default).
   Board::restore defaults the shape to Steps; undo also pops history even
@@ -10257,7 +10257,7 @@ type. The review reports stay on the reviewing machine.
   Kind: fix.
   Source: full-review-2026-12-04.
 
-- 📋 [GHUB-0480] **Hold the Line: the ground and rails stay put when Large play is switched.**
+- ✅ [GHUB-0480] **Hold the Line: the ground and rails stay put when Large play is switched.**
   Review: review-code 2026-12-23, lane 22 (high).
   Files: src/holdline/holdlineview.cpp (backdrop cache).
   The cached backdrop is rebuilt only on a size change; no applyLegibility override.
@@ -10450,7 +10450,7 @@ type. The review reports stay on the reviewing machine.
   Kind: audit-fix.
   Source: full-review-2026-12-04.
 
-- 📋 [GHUB-0469] **Score book: typing in setup while sharing loses focus and the target score**
+- ✅ [GHUB-0469] **Score book: typing in setup while sharing loses focus and the target score**
   Review: review-code 2026-12-23 (partial run, lane 02), confirmed by finding-checker.
   Files: scorepad/index.html (onRoom render, setup view).
   The room echo of the scorer's own write re-renders setup 250 ms after each keystroke. Fix: skip render() in onRoom while room.scorer && !S.started; keep #target on input. Test: a fake fb that echoes set keeps focus and value.
@@ -10461,7 +10461,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 1.
 
-- 📋 [GHUB-0470] **Score book: an older filed game makes every shared write fail silently**
+- ✅ [GHUB-0470] **Score book: an older filed game makes every shared write fail silently**
   Review: review-code 2026-12-23 (partial run, lane 02), confirmed by finding-checker.
   Files: scorepad/index.html (sanitise firstDealer), tests/scorepad-sanitise-test.mjs.
   sanitise writes firstDealer: undefined for an old game; the Firebase SDK throws on undefined inside a setTimeout, so nothing catches it and the screen still says in step. Fix: omit the key when absent; wrap set so a throw sets sync error. Test: sanitise({history:[{}]}) has no firstDealer key.
@@ -10484,7 +10484,7 @@ type. The review reports stay on the reviewing machine.
   Source: review-code-2026-12-23.
   Priority: 1.
 
-- 📋 [GHUB-0474] **Score book: a new game at the same table starts with the next dealer round**
+- ✅ [GHUB-0474] **Score book: a new game at the same table starts with the next dealer round**
   Owner decided 2026-12-24 (question raised by review-code lane 02): when a new game starts at the same table, the first dealer moves one seat on from the last game's first dealer. Check what the score book does today before changing it.
   **Layman:** When you start a new game in the score book, the deal moves on to the next player, as at a real table.
   Kind: feature.
