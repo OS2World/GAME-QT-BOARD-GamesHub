@@ -387,6 +387,7 @@ target_include_directories(gameshub_selftest PRIVATE src)
 target_link_libraries(gameshub_selftest PRIVATE gameshub_core gameshub_update_logic Qt6::Core)
 
 # Drives real game widgets offscreen to check they build, paint and respond.
+find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
 qt_add_executable(gameshub_uitest
     tests/uitest.cpp
     sounds.qrc
@@ -400,7 +401,7 @@ file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}" GAMESHUB_SOURCE_DIR_FWD)
 target_compile_definitions(gameshub_uitest PRIVATE GAMESHUB_VERSION="${PROJECT_VERSION}"
                                                    GAMESHUB_SOURCE_DIR="${GAMESHUB_SOURCE_DIR_FWD}")
 target_link_libraries(gameshub_uitest PRIVATE gameshub_core gameshub_views
-                                             Qt6::Widgets Qt6::Multimedia Qt6::Concurrent)
+                                             Qt6::Widgets Qt6::Multimedia Qt6::Concurrent Qt6::Test)
 # main() holds every block of the suite, and MSVC gives each block's objects a
 # stack slot of their own, so its frame alone takes nearly all of Windows' 1 MB
 # default stack and the next game opened overflows it. 8 MB is Linux's default.

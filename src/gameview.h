@@ -305,6 +305,9 @@ Q_SIGNALS:
     void statusChanged(const QString& text);
 
 protected:
+    // Gives the board priority over the hub shortcut while Escape cancels a selection or hold.
+    virtual bool canCancelWithEscape() const { return false; }
+
     // Watches every key press and click on the way to the game's own handlers,
     // so no game has to remember to set keyboardCursorShown() itself.
     bool event(QEvent* event) override;

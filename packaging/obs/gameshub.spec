@@ -20,6 +20,8 @@ BuildRequires:  make
 BuildRequires:  cmake(Qt6Widgets) >= 6.5
 BuildRequires:  cmake(Qt6Multimedia) >= 6.5
 BuildRequires:  cmake(Qt6Concurrent) >= 6.5
+# The UI test suite (built, not run here) links QtTest.
+BuildRequires:  cmake(Qt6Test) >= 6.5
 # For the checks in the check section, and to own the icon directories.
 BuildRequires:  desktop-file-utils
 BuildRequires:  hicolor-icon-theme

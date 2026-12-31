@@ -55,6 +55,7 @@ protected:
     // Arrow keys move between free tiles; Space or Return picks the one under
     // the cursor; Escape puts a picked tile down; H hints; S shuffles.
     void keyPressEvent(QKeyEvent* event) override;
+    bool canCancelWithEscape() const override { return m_picked >= 0; }
     QSize sizeHint() const override { return { 1100, 760 }; }
 
     // Protected so a test can click a tile and read the cursor without its

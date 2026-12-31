@@ -92,6 +92,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseDoubleClickEvent(QMouseEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    bool canCancelWithEscape() const override { return m_keyHolding; }
     QSize sizeHint() const override { return { 820, 620 }; }
     QSize minimumSizeHint() const override { return { 560, 420 }; }
 

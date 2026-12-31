@@ -65,6 +65,10 @@ protected:
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    bool canCancelWithEscape() const override
+    {
+        return m_engine.phase() == HeartsEngine::Phase::Passing && !m_selected.empty();
+    }
     QSize sizeHint() const override { return { 880, 660 }; }
     QSize minimumSizeHint() const override { return { 620, 480 }; }
 

@@ -1203,7 +1203,7 @@ void KlondikeView::keyPressEvent(QKeyEvent* event)
         showHint();
         return;
     case Qt::Key_Escape:
-        if (!m_keyHolding) {
+        if (!canCancelWithEscape()) {
             GameView::keyPressEvent(event);
             return;
         }

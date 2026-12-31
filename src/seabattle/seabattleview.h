@@ -49,6 +49,10 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    bool canCancelWithEscape() const override
+    {
+        return m_game.phase() == seabattle::Phase::Placing && m_held >= 0;
+    }
     QSize sizeHint() const override { return { 1100, 640 }; }
     QSize minimumSizeHint() const override { return { 640, 400 }; }
 

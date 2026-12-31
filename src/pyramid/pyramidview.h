@@ -75,6 +75,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    bool canCancelWithEscape() const override { return holdingACard(); }
     QSize sizeHint() const override { return { 860, 640 }; }
     QSize minimumSizeHint() const override { return { 600, 460 }; }
 

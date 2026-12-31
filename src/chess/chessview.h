@@ -79,6 +79,7 @@ protected:
     // Sudoku is the pattern; the focus policy set in the constructor is what
     // makes any of it reachable.
     void keyPressEvent(QKeyEvent* event) override;
+    bool canCancelWithEscape() const override { return m_selected.has_value(); }
     QSize sizeHint() const override { return { 620, 620 }; }
     QSize minimumSizeHint() const override { return { 360, 360 }; }
 

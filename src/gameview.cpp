@@ -5,6 +5,7 @@
 
 #include <QEvent>
 #include <QFontMetricsF>
+#include <QKeyEvent>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QTimer>
@@ -112,10 +113,16 @@ double GameView::captionBand(const QRectF& area) const
 
 bool GameView::event(QEvent* event)
 {
+    const QEvent::Type type = event->type();
+    if (type == QEvent::ShortcutOverride && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape
+        && canCancelWithEscape()) {
+        event->accept();
+        return true;
+    }
+
     // Before the game's own handler, so a key that moves the cursor is drawn
     // with the cursor already up. Shortcuts arrive as ShortcutOverride, not
     // KeyPress, so Ctrl+Z on the toolbar does not count as using the keys.
-    const QEvent::Type type = event->type();
     if (type == QEvent::KeyPress && !m_keysInUse) {
         m_keysInUse = true;
         update();

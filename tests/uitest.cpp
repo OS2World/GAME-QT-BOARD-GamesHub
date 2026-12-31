@@ -87,6 +87,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QStatusBar>
+#include <QTest>
 #include <QThread>
 #include <QThreadPool>
 #include <QToolBar>
@@ -433,6 +434,49 @@ void pressKey(QWidget* w, Qt::Key key)
     QCoreApplication::sendEvent(w, &press);
     QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier);
     QCoreApplication::sendEvent(w, &release);
+}
+
+void escapeCancelsBeforeLeavingTheGame()
+{
+    HubWindow hub;
+    hub.setRemembering(false);
+    hub.show();
+
+    hub.openGameNamed(QStringLiteral("Chess"));
+    drain();
+    auto* chess = hub.findChild<ChessView*>();
+    check(chess != nullptr && chess->hasFocus(), "hub Escape: Chess opens with keyboard focus");
+    if (chess != nullptr && chess->hasFocus()) {
+        const QByteArray before = chess->saveState();
+        pressKey(chess, Qt::Key_Space); // lift the e2 pawn
+        QTest::keyClick(chess, Qt::Key_Escape);
+        check(chess->isVisible(), "hub Escape: stays in Chess with a pawn lifted");
+        if (chess->isVisible()) {
+            pressKey(chess, Qt::Key_Up);
+            pressKey(chess, Qt::Key_Up);
+            pressKey(chess, Qt::Key_Space); // e4 can only be played if the pawn is still lifted
+            check(chess->saveState() == before, "hub Escape: puts the Chess pawn back down");
+            QTest::keyClick(chess, Qt::Key_Escape);
+            check(!chess->isVisible(), "hub Escape: returns from Chess to All Games without a lifted pawn");
+        }
+    }
+
+    hub.openGameNamed(QStringLiteral("Hearts"));
+    drain();
+    auto* hearts = hub.findChild<HeartsView*>();
+    check(hearts != nullptr && hearts->hasFocus(), "hub Escape: Hearts opens with keyboard focus");
+    if (hearts != nullptr && hearts->hasFocus()) {
+        const QByteArray before = hearts->saveState();
+        pressKey(hearts, Qt::Key_Space);
+        check(!before.isEmpty() && hearts->saveState() != before, "hub Escape: Hearts has a card picked for the pass");
+        QTest::keyClick(hearts, Qt::Key_Escape);
+        check(hearts->isVisible(), "hub Escape: stays in Hearts with a pass card picked");
+        check(hearts->saveState() == before, "hub Escape: clears the Hearts pass picks");
+        if (hearts->isVisible()) {
+            QTest::keyClick(hearts, Qt::Key_Escape);
+            check(!hearts->isVisible(), "hub Escape: returns from Hearts to All Games without pass picks");
+        }
+    }
 }
 
 // A press, a move past the drag threshold, and a release. clickAt cannot stand
@@ -10391,6 +10435,8 @@ int main(int argc, char* argv[])
         check(effects::level() == effects::Level::Full,
               "effects: with no stored value the games keep their full effects");
     }
+
+    escapeCancelsBeforeLeavingTheGame();
 
     // ---- legibilityPersists (INV-1) ----
     //

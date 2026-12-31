@@ -2667,7 +2667,7 @@ void CanastaView::keyPressEvent(QKeyEvent* event)
             humanMeld(-1);
         break;
     case Qt::Key_Escape:
-        if (m_selected.empty()) {
+        if (!canCancelWithEscape()) {
             GameView::keyPressEvent(event);
             return;
         }

@@ -1205,7 +1205,7 @@ void HeartsView::keyPressEvent(QKeyEvent* event)
             pressAtCursor();
         break;
     case Qt::Key_Escape:
-        if (!passing || m_selected.empty()) {
+        if (!canCancelWithEscape()) {
             GameView::keyPressEvent(event);
             return;
         }
