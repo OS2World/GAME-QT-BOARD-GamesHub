@@ -3465,6 +3465,12 @@ void CanastaView::paintSummary(QPainter& p)
             // score rather than having voided the hand on purpose.
             ? tr("The stock ran out — nobody went out, so the hand is dead.")
             : tr("The stock ran out.");
+    QString prompt = over ? tr("Click for a new game.") : tr("Click to deal the next hand.");
+    const QString bestKey = Scores::canastaBestScore();
+    if (over && Scores::instance().has(bestKey))
+        prompt = tr("Best winning score: %1.\n\n%2")
+                     .arg(Scores::instance().best(bestKey))
+                     .arg(prompt);
     const QString lines = tr("%1\n\nYou & North   %2%3     →  %4\n"
                              "West & East   %5%6     →  %7\n\n%8")
                               .arg(out)
@@ -3474,8 +3480,7 @@ void CanastaView::paintSummary(QPainter& p)
                               .arg(them.handScore >= 0 ? QStringLiteral("+") : QString())
                               .arg(them.handScore)
                               .arg(them.score)
-                              .arg(over ? tr("Click for a new game.")
-                                        : tr("Click to deal the next hand."));
+                              .arg(prompt);
 
     // Measure first, then draw a panel that fits. The text is what decides the
     // size; the table only caps it.

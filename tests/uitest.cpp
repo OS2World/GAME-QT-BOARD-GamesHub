@@ -4202,6 +4202,80 @@ void mahjongShapesAreChosenAndKept()
     QSettings().remove(QStringLiteral("mahjong/shape"));
 }
 
+void mahjongUndoKeepsItsShapeAndHistory()
+{
+    QSettings().remove(QStringLiteral("mahjong/shape"));
+    pinDealSeed(7);
+    MahjongProbe game;
+    unpinDealSeed();
+    QAction* undo = nullptr;
+    QAction* shuffle = nullptr;
+    for (QAction* action : game.gameActions()) {
+        if (action->text() == QStringLiteral("Undo"))
+            undo = action;
+        if (action->text() == QStringLiteral("Shuffle"))
+            shuffle = action;
+    }
+    check(undo != nullptr && shuffle != nullptr, "mahjong undo: Undo and Shuffle are offered");
+    if (undo == nullptr || shuffle == nullptr)
+        return;
+    using mahjong::HeapShape;
+    const std::pair<const char*, HeapShape> shapes[] = {
+        { "steps", HeapShape::Steps }, { "towers", HeapShape::FourTowers },
+        { "causeway", HeapShape::Causeway }, { "crossroads", HeapShape::Crossroads },
+    };
+    for (const auto& [name, shape] : shapes) {
+        QAction* shapeAction = game.findChild<QAction*>(QStringLiteral("mahjong/shape/") + QLatin1String(name));
+        check(shapeAction != nullptr, (std::string("mahjong undo: shape is offered: ") + name).c_str());
+        if (shapeAction == nullptr)
+            continue;
+        shapeAction->trigger();
+        const auto dealt = game.board().faces();
+        game.advanceForShot(1);
+        const auto afterPair = game.board().faces();
+        check(game.board().shape() == shape && game.board().remaining() == mahjong::kTiles - 2 && undo->isEnabled(),
+              (std::string("mahjong undo: a pair was taken: ") + name).c_str());
+        shuffle->trigger();
+        check(game.lastStatus().contains(QStringLiteral("Shuffled.")),
+              (std::string("mahjong undo: the heap was shuffled: ") + name).c_str());
+        undo->trigger();
+        check(game.board().shape() == shape && game.board().faces() == afterPair && undo->isEnabled(),
+              (std::string("mahjong undo: restores the heap before Shuffle: ") + name).c_str());
+        undo->trigger();
+        check(game.board().shape() == shape && game.board().faces() == dealt && !undo->isEnabled(),
+              (std::string("mahjong undo: restores the heap before the pair: ") + name).c_str());
+    }
+    QAction* steps = game.findChild<QAction*>(QStringLiteral("mahjong/shape/steps"));
+    if (steps == nullptr)
+        return;
+    steps->trigger();
+    QSettings().remove(QStringLiteral("mahjong/shape"));
+    auto& faces = const_cast<std::array<mahjong::Face, mahjong::kTiles>&>(game.board().faces());
+    // Leave one unmatched tile in the snapshot. Normal moves keep pairs intact.
+    const auto pair = game.board().hint();
+    check(pair.has_value(), "mahjong undo: a fresh Steps heap offers a pair");
+    if (!pair)
+        return;
+    int missing = 0;
+    while (missing == pair->first || missing == pair->second)
+        ++missing;
+    const auto face = faces[std::size_t(missing)];
+    faces[std::size_t(missing)] = 0;
+    game.advanceForShot(1);
+    faces[std::size_t(missing)] = face;
+    const auto beforeUndo = game.board().faces();
+    check(game.board().remaining() == mahjong::kTiles - 2 && undo->isEnabled(),
+          "mahjong undo: the damaged snapshot precedes an otherwise normal move");
+    undo->trigger();
+    check(game.board().faces() == beforeUndo && undo->isEnabled()
+              && game.lastStatus().contains(QStringLiteral("could not be undone")),
+          "mahjong undo: a refused snapshot stays in history and the player is told");
+    pressKey(&game, Qt::Key_Escape);
+    undo->trigger();
+    check(game.lastStatus().contains(QStringLiteral("could not be undone")),
+          "mahjong undo: retrying reports the same refusal");
+}
+
 void mahjongPlaysAndKeepsItsPlace()
 {
     QSettings().remove(QStringLiteral("mahjong/dimHeld"));
@@ -4276,7 +4350,7 @@ void mahjongPlaysAndKeepsItsPlace()
                 two[std::size_t(a)] = 1;
                 two[std::size_t(b)] = 1;
                 mahjong::Board probe;
-                if (probe.restore(two) && probe.freePairs().empty() && probe.isFree(b)) {
+                if (probe.restore(two, mahjong::HeapShape::Steps) && probe.freePairs().empty() && probe.isFree(b)) {
                     below = a;
                     above = b;
                     break;
@@ -6070,6 +6144,38 @@ void canastaNewGameLetsGoOfADrag()
     fresh->trigger();
     check(!canasta.dragging() && canasta.pickedCount() == 0,
           "canasta new game: a new game lets go of the drag and the picked cards");
+}
+
+void canastaGameOverShowsTheStoredBest()
+{
+    QSettings settings;
+    settings.setValue(QStringLiteral("canasta/target"), 1000);
+    settings.setValue(QStringLiteral("canasta/useHouse"), false);
+    settings.setValue(QStringLiteral("canasta/level"), int(canasta::Level::Medium));
+    settings.setValue(QStringLiteral("canasta/sharpPartner"), false);
+    pinDealSeed(7);
+    CanastaView view;
+    unpinDealSeed();
+    view.resize(1400, 760);
+    view.deactivate();
+    QTimer* timer = view.findChild<QTimer*>();
+    check(timer != nullptr, "canasta best: the table has a timer to settle the end of the game");
+    if (timer == nullptr)
+        return;
+    const QString key = Scores::canastaBestScore();
+    settings.setValue(key, 12345);
+    view.advanceForShot(3000);
+    check(view.saveState().isEmpty(), "canasta best: the seeded game reached game over");
+    const QImage unsettled = renderOf(&view);
+    for (int tick = 0; tick < 120; ++tick)
+        QMetaObject::invokeMethod(timer, "timeout", Qt::DirectConnection);
+    const QImage before = renderOf(&view);
+    check(before != unsettled && Scores::instance().best(key) == 12345,
+          "canasta best: the finished game opened the summary with a higher score already stored");
+    settings.setValue(key, 98765);
+    const QImage after = renderOf(&view);
+    check(Scores::instance().best(key) == 98765 && before != after,
+          "canasta best: the game-over panel changes when the stored best winning score changes");
 }
 
 // ---- canastaUndoStopsAtTheHandBoundary (GHUB-0304) ----
@@ -16189,6 +16295,8 @@ int main(int argc, char* argv[])
     aBoardHintTakesThreePresses<ReversiProbe>(QStringLiteral("reversi"), std::nullopt, QPoint(3, 2));
     chessRestoresALongGame();
     chessClickOffTheBoardPutsThePieceDown();
+    mahjongUndoKeepsItsShapeAndHistory();
+    canastaGameOverShowsTheStoredBest();
 
     // Nothing is left behind where the store is the registry.
     QSettings().clear();

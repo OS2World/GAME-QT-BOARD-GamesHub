@@ -263,9 +263,12 @@ void MahjongView::undo()
 {
     if (m_history.empty() || m_won)
         return;
-    std::array<Face, mahjong::kTiles> faces = m_history.back();
+    if (!m_board.restore(m_history.back(), m_board.shape())) {
+        m_message = tr("The last move could not be undone. Press Ctrl+N for a new heap.");
+        refresh();
+        return;
+    }
     m_history.pop_back();
-    m_board.restore(faces);
     m_picked = -1;
     m_hint.reset();
     m_fades.clear();

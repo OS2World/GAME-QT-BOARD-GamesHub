@@ -4351,14 +4351,14 @@ void mahjongShuffleKeepsTheTilesAndClears()
     stack[13] = 5;
     stack[72] = 5;
     std::mt19937 rng(3);
-    check(stuck.restore(stack) && stuck.freePairs().empty() && !stuck.reshuffle(rng)
+    check(stuck.restore(stack, HeapShape::Steps) && stuck.freePairs().empty() && !stuck.reshuffle(rng)
               && stuck.faces() == stack,
           "mahjong: a stack of two cannot be shuffled free, and the board is left alone");
     Board pair;
     std::array<Face, kTiles> two {};
     two[0] = 5;
     two[1] = 5;
-    check(pair.restore(two), "mahjong: two tiles side by side restore");
+    check(pair.restore(two, HeapShape::Steps), "mahjong: two tiles side by side restore");
     check(pair.isFree(0) && pair.isFree(1) && pair.take(0, 1),
           "mahjong: and with no third tile beside them both are free");
 }
@@ -4371,15 +4371,15 @@ void mahjongRefusesABoardNoGameReaches()
     Board dealt;
     dealt.deal(rng);
     Board board;
-    check(board.restore(dealt.faces()), "mahjong: a dealt heap restores");
+    check(board.restore(dealt.faces(), HeapShape::Steps), "mahjong: a dealt heap restores");
 
     std::array<Face, kTiles> bad = dealt.faces();
     bad[0] = kLastFace + 1;
-    check(!board.restore(bad), "mahjong: a face that is not a tile is refused");
+    check(!board.restore(bad, HeapShape::Steps), "mahjong: a face that is not a tile is refused");
 
     bad = dealt.faces();
     bad[0] = 0; // one tile gone, its partner still there
-    check(!board.restore(bad), "mahjong: a tile whose partner is gone is refused");
+    check(!board.restore(bad, HeapShape::Steps), "mahjong: a tile whose partner is gone is refused");
 
     // Take a pair out from under the top layer: what lay on it is floating.
     bad = dealt.faces();
@@ -4398,12 +4398,12 @@ void mahjongRefusesABoardNoGameReaches()
             partner = i;
     bad[std::size_t(under.front())] = 0;
     bad[std::size_t(partner)] = 0;
-    check(!board.restore(bad), "mahjong: a tile lying on an empty place is refused");
+    check(!board.restore(bad, HeapShape::Steps), "mahjong: a tile lying on an empty place is refused");
 
     std::array<Face, kTiles> five {};
     for (int i = 0; i < 6; ++i)
         five[std::size_t(i)] = kCirclesFirst;
-    check(!board.restore(five), "mahjong: more of a tile than the set holds is refused");
+    check(!board.restore(five, HeapShape::Steps), "mahjong: more of a tile than the set holds is refused");
     check(board.faces() == dealt.faces(), "mahjong: and a refusal leaves the board alone");
 }
 

@@ -83,7 +83,7 @@ public:
     // since what lies on a tile is taken first. The board is left as it was
     // on a refusal.
     // `faces` are read in `shape`'s slot order.
-    bool restore(const std::array<Face, kTiles>& faces, HeapShape shape = HeapShape::Steps);
+    bool restore(const std::array<Face, kTiles>& faces, HeapShape shape);
 
 private:
     // Puts `tiles` on `slots` so they can be taken in pairs, recording the
