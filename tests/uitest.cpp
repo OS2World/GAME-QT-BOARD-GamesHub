@@ -5460,6 +5460,45 @@ void twistyTurnsByDragAndKey()
     QSettings().remove(QStringLiteral("twisty"));
 }
 
+void twistyResumesPausedSave()
+{
+    QSettings().remove(QStringLiteral("twisty"));
+    const auto open = [](TwistyView& game) {
+        game.addActions(game.gameActions());
+        game.show();
+        game.activateWindow();
+        game.activate();
+        QCoreApplication::processEvents();
+    };
+
+    QByteArray saved;
+    {
+        TwistyView game;
+        open(game);
+        game.settle();
+        game.playTurn({ 0, true });
+        game.settle();
+        pressKey(&game, Qt::Key_P);
+        saved = game.saveState();
+    }
+
+    TwistyView reopened;
+    const bool restored = reopened.restoreState(saved);
+    check(restored, "twisty pause: the saved game loads");
+    if (restored) {
+        open(reopened);
+        const int before = reopened.puzzle().moveCount();
+        reopened.playTurn({ 0, true });
+        check(reopened.puzzle().moveCount() == before,
+              "twisty pause: the reopened game is paused before pressing P");
+        pressKey(&reopened, Qt::Key_P);
+        reopened.playTurn({ 0, true });
+        check(reopened.puzzle().moveCount() == before + 1,
+              "twisty pause: the first P after reopening lets the player turn a layer");
+    }
+    QSettings().remove(QStringLiteral("twisty"));
+}
+
 // ---- canastaSavesCarryTheirOwnLayout (GHUB-0283) ----
 //
 // canasta-view-01. Versions 1 to 11 of the save said nothing about how many
@@ -15984,6 +16023,7 @@ int main(int argc, char* argv[])
     runnerSeasonsComeInTurn();
     runnerSeasonsLeavePathGrassItsColour();
     twistyTurnsByDragAndKey();
+    twistyResumesPausedSave();
     twistyGuideShowsTheWay();
     twistyGuidedSolveSetsNoBestTime();
     undoNeverCountsAWinTwice();

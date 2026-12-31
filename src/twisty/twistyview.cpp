@@ -1120,7 +1120,6 @@ bool TwistyView::restoreState(const QByteArray& blob)
     m_yaw = std::fmod(yaw, 360.0);
     m_pitch = pitch;
     m_cursor = cursor;
-    m_pauseAction->setChecked(m_clock.paused());
     for (QAction* a : m_shapeGroup->actions())
         a->setChecked(a->data().toInt() == int(m_puzzle.shape()));
     QSettings().setValue(QStringLiteral("twisty/shape"), int(m_puzzle.shape()));
@@ -1128,6 +1127,7 @@ bool TwistyView::restoreState(const QByteArray& blob)
     // for activate() like any other return to the game.
     m_clock.restore(elapsed);
     m_clock.setPaused(paused == 1);
+    m_pauseAction->setChecked(m_clock.paused());
     m_guided = guided == 1;
     restartGuide();
     update();
